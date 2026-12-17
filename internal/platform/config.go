@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"context"
 	"database/sql"
 	"strconv"
 	"time"
@@ -52,7 +53,7 @@ func LoadConfig() (*Config, error) {
 	return config, nil
 }
 
-func OpenDB(cfg *DBConfig) (*sql.DB, error) {
+func OpenDB(ctx context.Context, cfg *DBConfig) (*sql.DB, error) {
 	db, err := sql.Open("pgx", cfg.DSN())
 	if err != nil {
 		return nil, err
@@ -62,7 +63,10 @@ func OpenDB(cfg *DBConfig) (*sql.DB, error) {
 	db.SetMaxIdleConns(cfg.MaxIdleConnections)
 	db.SetConnMaxLifetime(time.Duration(cfg.Lifetime) * time.Minute)
 
-	if err := db.Ping(); err != nil {
+	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	if err := db.PingContext(pingCtx); err != nil {
 		db.Close()
 		return nil, err
 	}
