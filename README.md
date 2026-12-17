@@ -79,5 +79,5 @@ FinTrack/
 
 ## Сборка
 
-Собирается штатной командой сборки Go
-Точка входа — пакет cmd/api
+`docker-compose up -d`
+`go run ./cmd/api`
