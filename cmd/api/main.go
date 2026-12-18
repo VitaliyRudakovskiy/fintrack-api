@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fintrack-api/internal/platform"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -10,17 +11,23 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	config, err := platform.LoadConfig()
 	if err != nil {
-		log.Fatalf("config load: %w", err)
+		return fmt.Errorf("config load: %w", err)
 	}
 
 	db, err := platform.OpenDB(ctx, &config.DB)
 	if err != nil {
-		log.Fatalf("db connect: %w", err)
+		return fmt.Errorf("db connect: %w", err)
 	}
 	defer db.Close()
 
@@ -28,4 +35,5 @@ func main() {
 
 	<-ctx.Done()
 	log.Println("shutting down...")
+	return nil
 }
