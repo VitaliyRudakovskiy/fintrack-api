@@ -35,17 +35,17 @@ func run() error {
 	}
 	defer db.Close()
 
-	log.Printf("✅ connected to DB %s on port %d", config.DB.Name, config.DB.Port)
+	log.Printf("connected to DB %s on port %d", config.DB.Name, config.DB.Port)
 
 	healthHandler := health.NewHandler(db)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", healthHandler.Check)
+	mux.HandleFunc("GET /healthz", healthHandler.Check)
 
 	srv := platform.NewHTTPServer(config.HTTP, mux)
 
 	errCh := make(chan error, 1)
-	log.Printf("✅ server listening on port %s", srv.Addr)
+	log.Printf("server listening on port %d", config.HTTP.Port)
 	go func() {
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
