@@ -2,12 +2,16 @@ package main
 
 import (
 	"context"
+	"errors"
+	"fintrack-api/internal/health"
 	"fintrack-api/internal/platform"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 )
 
 func main() {
@@ -33,7 +37,36 @@ func run() error {
 
 	log.Printf("✅ connected to DB %s on port %d", config.DB.Name, config.DB.Port)
 
-	<-ctx.Done()
-	log.Println("shutting down...")
-	return nil
+	healthHandler := health.NewHandler(db)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", healthHandler.Check)
+
+	srv := platform.NewHTTPServer(config.HTTP, mux)
+
+	errCh := make(chan error, 1)
+	log.Printf("✅ server listening on port %s", srv.Addr)
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
+		}
+	}()
+
+	var serverErr error
+	select {
+	case <-ctx.Done():
+	case err := <-errCh:
+		serverErr = fmt.Errorf("http error: %w", err)
+		stop()
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		return errors.Join(serverErr, fmt.Errorf("http shutdown: %w", err))
+	}
+
+	log.Println("server stopped")
+	return serverErr
 }
