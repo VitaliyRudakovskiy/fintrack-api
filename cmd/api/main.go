@@ -37,6 +37,12 @@ func run() error {
 
 	log.Printf("connected to DB %s on port %d", config.DB.Name, config.DB.Port)
 
+	if err := platform.RunMigrations(ctx, db); err != nil {
+		return fmt.Errorf("run migrations: %w", err)
+	}
+
+	log.Println("migrations applied successfully")
+
 	healthHandler := health.NewHandler(db)
 
 	mux := http.NewServeMux()
@@ -60,7 +66,7 @@ func run() error {
 		stop()
 	}
 
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), time.Duration(config.HTTP.ShutdownTimeout)*time.Second)
 	defer cancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {

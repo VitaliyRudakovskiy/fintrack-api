@@ -24,6 +24,7 @@ type HTTPConfig struct {
 	ReadTimeout       int `env:"READ_TIMEOUT_SECONDS" envDefault:"10"`
 	WriteTimeout      int `env:"WRITE_TIMEOUT_SECONDS" envDefault:"15"`
 	IdleTimeout       int `env:"IDLE_TIMEOUT_SECONDS" envDefault:"60"`
+	ShutdownTimeout   int `env:"SHUTDOWN_TIMEOUT_SECONDS" envDefault:"10"`
 }
 
 type DBConfig struct {
