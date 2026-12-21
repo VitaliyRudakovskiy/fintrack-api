@@ -5,8 +5,9 @@ import (
 	"errors"
 	"fintrack-api/internal/health"
 	"fintrack-api/internal/platform"
+	"fintrack-api/internal/platform/middleware"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -15,12 +16,17 @@ import (
 )
 
 func main() {
-	if err := run(); err != nil {
-		log.Fatal(err)
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		Level: slog.LevelInfo,
+	}))
+
+	if err := run(logger); err != nil {
+		logger.Error("application failed", "error", err)
+		os.Exit(1)
 	}
 }
 
-func run() error {
+func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -35,23 +41,28 @@ func run() error {
 	}
 	defer db.Close()
 
-	log.Printf("connected to DB %s on port %d", config.DB.Name, config.DB.Port)
+	logger.Info("connected to db", "db_name", config.DB.Name, "port", config.DB.Port)
 
 	if err := platform.RunMigrations(ctx, db); err != nil {
 		return fmt.Errorf("run migrations: %w", err)
 	}
 
-	log.Println("migrations applied successfully")
+	logger.Info("migrations applied successfully")
 
 	healthHandler := health.NewHandler(db)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthHandler.Check)
 
-	srv := platform.NewHTTPServer(config.HTTP, mux)
+	var handler http.Handler = mux
+	handler = middleware.Logging(logger, handler)
+	handler = middleware.Recover(logger, handler)
+	handler = middleware.RequestID(handler)
+
+	srv := platform.NewHTTPServer(config.HTTP, handler)
 
 	errCh := make(chan error, 1)
-	log.Printf("server listening on port %d", config.HTTP.Port)
+	logger.Info("server listening", "port", config.HTTP.Port)
 	go func() {
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
@@ -73,6 +84,6 @@ func run() error {
 		return errors.Join(serverErr, fmt.Errorf("http shutdown: %w", err))
 	}
 
-	log.Println("server stopped")
+	logger.Info("server stopped")
 	return serverErr
 }
