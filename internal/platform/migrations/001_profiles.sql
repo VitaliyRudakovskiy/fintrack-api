@@ -1,3 +1,4 @@
+-- профили пользователей приложения, настройки и кэшированный баланс
 CREATE TABLE IF NOT EXISTS profiles (
 	id BIGSERIAL PRIMARY KEY,
 	name TEXT NOT NULL,

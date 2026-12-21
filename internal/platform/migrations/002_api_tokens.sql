@@ -1,3 +1,4 @@
+-- хешированные bearer-токены доступа, привязанные к профилю
 CREATE TABLE IF NOT EXISTS api_tokens (
 	id BIGSERIAL PRIMARY KEY,
 	token_hash TEXT NOT NULL UNIQUE,

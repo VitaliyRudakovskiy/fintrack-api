@@ -1,3 +1,4 @@
+-- справочник категорий доходов и расходов для классификации транзакций
 CREATE TABLE IF NOT EXISTS categories (
 	id BIGSERIAL PRIMARY KEY,
 	name TEXT NOT NULL,
