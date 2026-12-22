@@ -19,6 +19,7 @@ func (h *ProfileHandler) List(w http.ResponseWriter, r *http.Request) {
 			ID:           item.ID,
 			Name:         item.Name,
 			Login:        item.Login,
+			PasswordHash: item.PasswordHash,
 			Color:        item.Color,
 			BalanceCents: item.BalanceCents,
 			SalaryDates:  item.SalaryDates,

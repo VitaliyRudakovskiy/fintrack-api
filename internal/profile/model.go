@@ -18,6 +18,7 @@ type ProfileDTO struct {
 	ID           int64     `json:"id"`
 	Name         string    `json:"name"`
 	Login        string    `json:"login"`
+	PasswordHash string    `json:"password_hash"`
 	Color        string    `json:"color"`
 	BalanceCents int64     `json:"balance_cents"`
 	SalaryDates  []int     `json:"salary_dates"`
