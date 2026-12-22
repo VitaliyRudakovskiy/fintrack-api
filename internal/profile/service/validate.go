@@ -4,20 +4,23 @@ import (
 	p "fintrack-api/internal/profile"
 	"fmt"
 	"regexp"
-	"slices"
 	"strings"
+)
+
+const (
+	minPasswordLength = 8
+	maxPasswordLength = 72
 )
 
 var hexColorPattern = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
 
-func validateProfile(in p.CreateProfile) error {
-	err := validate(in.Name, in.Login, in.Color, in.SalaryDates)
-	if err != nil {
-		return err
+func validatePassword(password string) error {
+	if len(password) < minPasswordLength {
+		return fmt.Errorf("%w: password must be at least %d characters", p.ErrValidation, minPasswordLength)
 	}
 
-	if len(in.PasswordHash) == 0 {
-		return fmt.Errorf("%w: password hash is required", p.ErrValidation)
+	if len(password) > maxPasswordLength {
+		return fmt.Errorf("%w: password must be at most %d bytes", p.ErrValidation, maxPasswordLength)
 	}
 
 	return nil
@@ -59,13 +62,18 @@ func validate(name, login, color string, dates []int) error {
 }
 
 func validateSalaryDates(dates []int) error {
-	copy := slices.Clone(dates)
-	set := slices.Compact(copy)
+	seen := make(map[int]struct{}, len(dates))
 
-	for _, d := range set {
+	for _, d := range dates {
 		if d < 1 || d > 31 {
-			return fmt.Errorf("%w: salary date must be between 1 and 31", p.ErrValidation)
+			return fmt.Errorf("%w: salary date must be between 1 and 31, got %d", p.ErrValidation, d)
 		}
+
+		if _, ok := seen[d]; ok {
+			return fmt.Errorf("%w: duplicate salary date %d", p.ErrValidation, d)
+		}
+
+		seen[d] = struct{}{}
 	}
 
 	return nil

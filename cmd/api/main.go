@@ -6,6 +6,10 @@ import (
 	"fintrack-api/internal/health"
 	"fintrack-api/internal/platform"
 	"fintrack-api/internal/platform/middleware"
+	"fintrack-api/internal/platform/router"
+	profilehandler "fintrack-api/internal/profile/handler"
+	profilerepo "fintrack-api/internal/profile/repository"
+	profilesvc "fintrack-api/internal/profile/service"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -51,10 +55,16 @@ func run(logger *slog.Logger) error {
 
 	healthHandler := health.NewHandler(db)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", healthHandler.Check)
+	profileRepo := profilerepo.NewRepository(db)
+	profileService := profilesvc.NewService(profileRepo)
+	profileHandler := profilehandler.NewHandler(profileService, logger)
 
-	var handler http.Handler = mux
+	handler := router.New(router.Deps{
+		AdminKey: config.Admin.Key,
+		Health:   healthHandler,
+		Profiles: profileHandler,
+	})
+
 	handler = middleware.Logging(logger, handler)
 	handler = middleware.Recover(logger, handler)
 	handler = middleware.RequestID(handler)

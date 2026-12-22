@@ -40,3 +40,7 @@ type CreateProfileInput struct {
 	Color       string
 	SalaryDates []int
 }
+
+type UpdatePasswordRequest struct {
+	NewPassword string `json:"new_password"`
+}
