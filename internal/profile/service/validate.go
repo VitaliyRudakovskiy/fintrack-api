@@ -11,25 +11,47 @@ import (
 var hexColorPattern = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
 
 func validateProfile(in p.CreateProfile) error {
-	name := strings.TrimSpace(in.Name)
-	if name == "" {
-		return fmt.Errorf("%w: name is required", p.ErrValidation)
-	}
-
-	login := normalizeLogin(in.Login)
-	if login == "" {
-		return fmt.Errorf("%w: login is required", p.ErrValidation)
+	err := validate(in.Name, in.Login, in.Color, in.SalaryDates)
+	if err != nil {
+		return err
 	}
 
 	if len(in.PasswordHash) == 0 {
 		return fmt.Errorf("%w: password hash is required", p.ErrValidation)
 	}
 
-	if !hexColorPattern.MatchString(in.Color) {
+	return nil
+}
+
+func validateProfileInput(in p.CreateProfileInput) error {
+	err := validate(in.Name, in.Login, in.Color, in.SalaryDates)
+	if err != nil {
+		return err
+	}
+
+	if len(in.Password) == 0 {
+		return fmt.Errorf("%w: password is required", p.ErrValidation)
+	}
+
+	return nil
+}
+
+func validate(name, login, color string, dates []int) error {
+	trimmed := strings.TrimSpace(name)
+	if trimmed == "" {
+		return fmt.Errorf("%w: name is required", p.ErrValidation)
+	}
+
+	log := normalizeLogin(login)
+	if log == "" {
+		return fmt.Errorf("%w: login is required", p.ErrValidation)
+	}
+
+	if !hexColorPattern.MatchString(color) {
 		return fmt.Errorf("%w: invalid color format", p.ErrValidation)
 	}
 
-	if err := validateSalaryDates(in.SalaryDates); err != nil {
+	if err := validateSalaryDates(dates); err != nil {
 		return err
 	}
 

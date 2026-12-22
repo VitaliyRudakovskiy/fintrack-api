@@ -32,3 +32,11 @@ type CreateProfile struct {
 	Color        string
 	SalaryDates  []int
 }
+
+type CreateProfileInput struct {
+	Name        string
+	Login       string
+	Password    string
+	Color       string
+	SalaryDates []int
+}

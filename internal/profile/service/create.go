@@ -6,9 +6,11 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
-func (s *ProfileService) Create(ctx context.Context, in p.CreateProfile) (p.Profile, error) {
+func (s *ProfileService) Create(ctx context.Context, in p.CreateProfileInput) (p.Profile, error) {
 	normalized := in
 	normalized.Name = strings.TrimSpace(in.Name)
 	normalized.Login = normalizeLogin(in.Login)
@@ -18,11 +20,22 @@ func (s *ProfileService) Create(ctx context.Context, in p.CreateProfile) (p.Prof
 		normalized.SalaryDates = slices.Clone(in.SalaryDates)
 	}
 
-	if err := validateProfile(normalized); err != nil {
+	if err := validateProfileInput(normalized); err != nil {
 		return p.Profile{}, err
 	}
 
-	created, err := s.repo.Create(ctx, normalized)
+	hash, err := bcrypt.GenerateFromPassword([]byte(normalized.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return p.Profile{}, fmt.Errorf("hash password: %w", err)
+	}
+
+	created, err := s.repo.Create(ctx, p.CreateProfile{
+		Name:         normalized.Name,
+		Login:        normalized.Login,
+		Color:        normalized.Color,
+		PasswordHash: string(hash),
+		SalaryDates:  normalized.SalaryDates,
+	})
 	if err != nil {
 		return p.Profile{}, fmt.Errorf("create profile: %w", err)
 	}
