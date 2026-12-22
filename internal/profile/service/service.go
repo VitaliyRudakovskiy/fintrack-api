@@ -6,21 +6,14 @@ import (
 	"time"
 )
 
-type PasswordHasher interface {
-	Hash(password string) (string, error)
-	Compare(hash, password string) error
-}
-
 type ProfileService struct {
-	repo   repository.Repository
-	hasher PasswordHasher
-	now    func() time.Time
+	repo repository.Repository
+	now  func() time.Time
 }
 
-func NewProfileService(repo repository.Repository, hasher PasswordHasher) *ProfileService {
+func NewProfileService(repo repository.Repository) *ProfileService {
 	return &ProfileService{
-		repo:   repo,
-		hasher: hasher,
+		repo: repo,
 		now: func() time.Time {
 			return time.Now().UTC()
 		},

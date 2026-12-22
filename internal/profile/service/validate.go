@@ -37,7 +37,8 @@ func validateProfile(in p.CreateProfile) error {
 }
 
 func validateSalaryDates(dates []int) error {
-	set := slices.Compact(dates)
+	copy := slices.Clone(dates)
+	set := slices.Compact(copy)
 
 	for _, d := range set {
 		if d < 1 || d > 31 {
