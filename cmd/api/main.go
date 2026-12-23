@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	authrepo "fintrack-api/internal/auth/repository"
 	"fintrack-api/internal/health"
 	"fintrack-api/internal/platform"
 	"fintrack-api/internal/platform/middleware"
@@ -55,8 +56,9 @@ func run(logger *slog.Logger) error {
 
 	healthHandler := health.NewHandler(db)
 
+	authRepository := authrepo.NewRepository(db)
 	profileRepo := profilerepo.NewRepository(db)
-	profileService := profilesvc.NewService(profileRepo)
+	profileService := profilesvc.NewService(profileRepo, authRepository)
 	profileHandler := profilehandler.NewHandler(profileService, logger)
 
 	handler := router.New(router.Deps{

@@ -16,14 +16,20 @@ type Service interface {
 	ResetPassword(ctx context.Context, id int64, newPassword string) (p.Profile, error)
 }
 
-type ProfileService struct {
-	repo repository.Repository
-	now  func() time.Time
+type TokenRevoker interface {
+	DeleteByProfileID(ctx context.Context, profileID int64) error
 }
 
-func NewService(repo repository.Repository) *ProfileService {
+type ProfileService struct {
+	repo   repository.Repository
+	tokens TokenRevoker
+	now    func() time.Time
+}
+
+func NewService(repo repository.Repository, tokens TokenRevoker) *ProfileService {
 	return &ProfileService{
-		repo: repo,
+		repo:   repo,
+		tokens: tokens,
 		now: func() time.Time {
 			return time.Now().UTC()
 		},

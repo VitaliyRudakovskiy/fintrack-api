@@ -32,5 +32,9 @@ func (s *ProfileService) ResetPassword(ctx context.Context, id int64, newPasswor
 		return p.Profile{}, fmt.Errorf("update password: %w", err)
 	}
 
+	if err := s.tokens.DeleteByProfileID(ctx, id); err != nil {
+		return p.Profile{}, fmt.Errorf("revoke tokens: %w", err)
+	}
+
 	return updated, nil
 }

@@ -1,7 +1,6 @@
 package repository
 
 import (
-	"database/sql"
 	"fintrack-api/internal/auth"
 )
 
@@ -12,26 +11,18 @@ type tokenScanner interface {
 }
 
 func scanToken(scanner tokenScanner) (auth.Token, error) {
-	var (
-		token      auth.Token
-		lastUsedAt sql.NullTime
-	)
+	var token auth.Token
 
 	err := scanner.Scan(
 		&token.ID,
 		&token.ProfileID,
 		&token.TokenHash,
 		&token.ExpiresAt,
-		&lastUsedAt,
+		&token.LastUsedAt,
 		&token.CreatedAt,
 	)
 	if err != nil {
 		return auth.Token{}, err
-	}
-
-	if lastUsedAt.Valid {
-		t := lastUsedAt.Time
-		token.LastUsedAt = &t
 	}
 
 	return token, nil

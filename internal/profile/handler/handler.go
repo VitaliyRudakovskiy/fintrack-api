@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -17,6 +18,10 @@ type Handler interface {
 	GetById(w http.ResponseWriter, r *http.Request)
 	GetByLogin(w http.ResponseWriter, r *http.Request)
 	UpdatePassword(w http.ResponseWriter, r *http.Request)
+}
+
+type TokenRevoker interface {
+	DeleteByProfileID(ctx context.Context, profileID int64) error
 }
 
 type ProfileHandler struct {
