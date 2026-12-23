@@ -2,6 +2,7 @@ package handler
 
 import (
 	"fintrack-api/internal/platform/httpx"
+	"fintrack-api/internal/profile"
 	"net/http"
 )
 
@@ -14,5 +15,5 @@ func (h *ProfileHandler) GetByLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httpx.WriteJSON(w, http.StatusOK, toDTO(found))
+	httpx.WriteJSON(w, http.StatusOK, profile.ToProfileDTO(found))
 }

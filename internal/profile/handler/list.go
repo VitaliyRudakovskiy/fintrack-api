@@ -15,16 +15,7 @@ func (h *ProfileHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	items := make([]p.ProfileDTO, 0, len(profiles))
 	for _, item := range profiles {
-		items = append(items, p.ProfileDTO{
-			ID:           item.ID,
-			Name:         item.Name,
-			Login:        item.Login,
-			Color:        item.Color,
-			BalanceCents: item.BalanceCents,
-			SalaryDates:  item.SalaryDates,
-			CreatedAt:    item.CreatedAt,
-			UpdatedAt:    item.UpdatedAt,
-		})
+		items = append(items, p.ToProfileDTO(item))
 	}
 
 	httpx.WriteJSON(w, http.StatusOK, items)

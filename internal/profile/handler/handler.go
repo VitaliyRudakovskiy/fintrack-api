@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -18,10 +17,6 @@ type Handler interface {
 	GetById(w http.ResponseWriter, r *http.Request)
 	GetByLogin(w http.ResponseWriter, r *http.Request)
 	UpdatePassword(w http.ResponseWriter, r *http.Request)
-}
-
-type TokenRevoker interface {
-	DeleteByProfileID(ctx context.Context, profileID int64) error
 }
 
 type ProfileHandler struct {
@@ -51,23 +46,5 @@ func (h *ProfileHandler) writeServiceError(w http.ResponseWriter, r *http.Reques
 			"error", err,
 		)
 		httpx.WriteError(w, http.StatusInternalServerError, "internal server error", "internal_error")
-	}
-}
-
-func toDTO(profile p.Profile) p.ProfileDTO {
-	salaryDates := profile.SalaryDates
-	if salaryDates == nil {
-		salaryDates = []int{}
-	}
-
-	return p.ProfileDTO{
-		ID:           profile.ID,
-		Name:         profile.Name,
-		Login:        profile.Login,
-		Color:        profile.Color,
-		BalanceCents: profile.BalanceCents,
-		SalaryDates:  salaryDates,
-		CreatedAt:    profile.CreatedAt,
-		UpdatedAt:    profile.UpdatedAt,
 	}
 }

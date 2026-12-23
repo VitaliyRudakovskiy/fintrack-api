@@ -26,5 +26,5 @@ func (h *ProfileHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httpx.WriteJSON(w, http.StatusCreated, toDTO(created))
+	httpx.WriteJSON(w, http.StatusCreated, p.ToProfileDTO(created))
 }

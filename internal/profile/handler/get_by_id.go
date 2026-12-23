@@ -6,6 +6,7 @@ import (
 
 	"fintrack-api/internal/platform/httpx"
 	"fintrack-api/internal/platform/middleware"
+	"fintrack-api/internal/profile"
 )
 
 func (h *ProfileHandler) GetById(w http.ResponseWriter, r *http.Request) {
@@ -28,5 +29,5 @@ func (h *ProfileHandler) GetById(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httpx.WriteJSON(w, http.StatusOK, toDTO(found))
+	httpx.WriteJSON(w, http.StatusOK, profile.ToProfileDTO(found))
 }

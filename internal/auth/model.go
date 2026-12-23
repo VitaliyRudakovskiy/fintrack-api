@@ -18,3 +18,13 @@ type LoginResult struct {
 	Token   string
 	Profile profile.Profile
 }
+
+type LoginRequest struct {
+	Login    string `json:"login"`
+	Password string `json:"password"`
+}
+
+type LoginResponse struct {
+	Token   string             `json:"token"`
+	Profile profile.ProfileDTO `json:"profile"`
+}

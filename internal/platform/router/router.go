@@ -1,16 +1,21 @@
 package router
 
 import (
+	authhandler "fintrack-api/internal/auth/handler"
 	"fintrack-api/internal/health"
 	"fintrack-api/internal/platform/middleware"
 	profilehandler "fintrack-api/internal/profile/handler"
+	"log/slog"
 	"net/http"
 )
 
 type Deps struct {
-	AdminKey string
-	Health   *health.Handler
-	Profiles *profilehandler.ProfileHandler
+	AdminKey      string
+	Auth          *authhandler.AuthHandler
+	Authenticator middleware.Authenticator
+	Health        *health.Handler
+	Logger        *slog.Logger
+	Profiles      *profilehandler.ProfileHandler
 }
 
 func New(deps Deps) http.Handler {
@@ -24,6 +29,11 @@ func New(deps Deps) http.Handler {
 	mux.Handle("GET /api/v1/admin/profiles/{id}", admin(http.HandlerFunc(deps.Profiles.GetById)))
 	mux.Handle("GET /api/v1/admin/profiles/login/{login}", admin(http.HandlerFunc(deps.Profiles.GetByLogin)))
 	mux.Handle("POST /api/v1/admin/profiles/{id}/reset-password", admin(http.HandlerFunc(deps.Profiles.UpdatePassword)))
+
+	authed := middleware.Auth(deps.Authenticator, deps.Logger)
+	mux.HandleFunc("POST /api/v1/auth/login", deps.Auth.Login)
+	mux.Handle("POST /api/v1/auth/logout", authed(http.HandlerFunc(deps.Auth.Logout)))
+	mux.Handle("GET /api/v1/auth/me", authed(http.HandlerFunc(deps.Auth.Me)))
 
 	return mux
 }
