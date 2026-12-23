@@ -59,7 +59,6 @@ func toDTO(profile p.Profile) p.ProfileDTO {
 		ID:           profile.ID,
 		Name:         profile.Name,
 		Login:        profile.Login,
-		PasswordHash: profile.PasswordHash,
 		Color:        profile.Color,
 		BalanceCents: profile.BalanceCents,
 		SalaryDates:  salaryDates,

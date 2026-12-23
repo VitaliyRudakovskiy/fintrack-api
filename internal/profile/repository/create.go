@@ -7,6 +7,7 @@ import (
 )
 
 const duplicate = "23505"
+const profileCreateLockKey int64 = 987165431245678
 
 func (r *ProfileRepository) Create(ctx context.Context, data p.CreateProfile) (p.Profile, error) {
 	transaction, err := r.db.BeginTx(ctx, nil)
@@ -16,6 +17,14 @@ func (r *ProfileRepository) Create(ctx context.Context, data p.CreateProfile) (p
 	defer func() {
 		_ = transaction.Rollback()
 	}()
+
+	if _, err := transaction.ExecContext(
+		ctx,
+		"SELECT pg_advisory_xact_lock($1)",
+		profileCreateLockKey,
+	); err != nil {
+		return p.Profile{}, fmt.Errorf("acquire advisory lock: %w", err)
+	}
 
 	var count int
 	if err := transaction.QueryRowContext(ctx, "SELECT COUNT(*) FROM profiles").Scan(&count); err != nil {

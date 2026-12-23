@@ -32,8 +32,9 @@ func validateProfileInput(in p.CreateProfileInput) error {
 		return err
 	}
 
-	if len(in.Password) == 0 {
-		return fmt.Errorf("%w: password is required", p.ErrValidation)
+	err = validatePassword(in.Password)
+	if err != nil {
+		return err
 	}
 
 	return nil

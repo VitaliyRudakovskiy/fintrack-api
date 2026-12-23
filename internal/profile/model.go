@@ -18,7 +18,6 @@ type ProfileDTO struct {
 	ID           int64     `json:"id"`
 	Name         string    `json:"name"`
 	Login        string    `json:"login"`
-	PasswordHash string    `json:"password_hash"`
 	Color        string    `json:"color"`
 	BalanceCents int64     `json:"balance_cents"`
 	SalaryDates  []int     `json:"salary_dates"`
@@ -35,11 +34,11 @@ type CreateProfile struct {
 }
 
 type CreateProfileInput struct {
-	Name        string
-	Login       string
-	Password    string
-	Color       string
-	SalaryDates []int
+	Name        string `json:"name"`
+	Login       string `json:"login"`
+	Password    string `json:"password"`
+	Color       string `json:"color"`
+	SalaryDates []int  `json:"salary_dates"`
 }
 
 type UpdatePasswordRequest struct {

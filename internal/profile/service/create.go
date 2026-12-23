@@ -17,7 +17,9 @@ func (s *ProfileService) Create(ctx context.Context, in p.CreateProfileInput) (p
 	normalized.Color = strings.ToUpper(strings.TrimSpace(in.Color))
 
 	if in.SalaryDates != nil {
-		normalized.SalaryDates = slices.Clone(in.SalaryDates)
+		dates := slices.Clone(in.SalaryDates)
+		slices.Sort(dates)
+		normalized.SalaryDates = dates
 	}
 
 	if err := validateProfileInput(normalized); err != nil {
