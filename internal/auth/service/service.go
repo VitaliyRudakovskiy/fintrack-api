@@ -5,6 +5,7 @@ import (
 	"fintrack-api/internal/auth"
 	r "fintrack-api/internal/auth/repository"
 	p "fintrack-api/internal/profile"
+	"log/slog"
 	"time"
 )
 
@@ -22,13 +23,15 @@ type ProfileService interface {
 
 type AuthService struct {
 	repo     r.Repository
+	logger   *slog.Logger
 	profiles ProfileService
 	now      func() time.Time
 }
 
-func NewService(repo r.Repository, profiles ProfileService) *AuthService {
+func NewService(repo r.Repository, logger *slog.Logger, profiles ProfileService) *AuthService {
 	return &AuthService{
 		repo:     repo,
+		logger:   logger,
 		profiles: profiles,
 		now: func() time.Time {
 			return time.Now().UTC()
