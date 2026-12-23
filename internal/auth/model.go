@@ -1,6 +1,9 @@
 package auth
 
-import "time"
+import (
+	"fintrack-api/internal/profile"
+	"time"
+)
 
 type Token struct {
 	ID         int64
@@ -9,4 +12,9 @@ type Token struct {
 	ExpiresAt  time.Time
 	LastUsedAt *time.Time
 	CreatedAt  time.Time
+}
+
+type LoginResult struct {
+	Token   string
+	Profile profile.Profile
 }
