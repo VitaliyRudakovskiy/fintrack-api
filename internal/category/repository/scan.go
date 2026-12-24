@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"database/sql"
 	"errors"
 	"fintrack-api/internal/category"
 	"fintrack-api/internal/platform"
@@ -44,4 +45,17 @@ func mapInsertError(err error) error {
 		return category.ErrConflict
 	}
 	return fmt.Errorf("insert category: %w", err)
+}
+
+func mapUpdateError(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return category.ErrNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("update category: %w", err)
+	}
 }

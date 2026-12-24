@@ -12,6 +12,8 @@ import (
 
 const PGDuplicate = "23505"
 
+var PGRestricted = []string{"23001", "23503"}
+
 func OpenDB(ctx context.Context, cfg *DBConfig) (*sql.DB, error) {
 	db, err := sql.Open("pgx", cfg.dsn())
 	if err != nil {
