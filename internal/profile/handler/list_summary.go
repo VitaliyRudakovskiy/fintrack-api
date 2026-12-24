@@ -7,7 +7,7 @@ import (
 )
 
 func (h *ProfileHandler) ListSummary(w http.ResponseWriter, r *http.Request) {
-	profiles, err := h.svc.ListSummary(r.Context())
+	profiles, err := h.svc.List(r.Context())
 	if err != nil {
 		h.writeServiceError(w, r, err)
 		return
