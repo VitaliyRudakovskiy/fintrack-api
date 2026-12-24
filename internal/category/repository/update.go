@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fintrack-api/internal/category"
 	"fmt"
 	"time"
@@ -14,6 +16,15 @@ func (r *CategoryRepository) Update(ctx context.Context, id int64, in category.C
 		categoryColumns)
 
 	updated, err := scanCategory(r.db.QueryRowContext(ctx, query, in.Name, in.Type, in.Icon, in.Color, time.Now().UTC(), id))
+	if errors.Is(err, sql.ErrNoRows) {
+		if _, err := r.GetByID(ctx, id); err != nil {
+			return category.Category{}, err
+		}
+		return category.Category{}, category.ErrInUse
+	}
+	if err != nil {
+		return category.Category{}, mapWriteError(err)
+	}
 
 	return updated, nil
 }

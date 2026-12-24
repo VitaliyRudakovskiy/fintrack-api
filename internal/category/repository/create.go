@@ -18,7 +18,7 @@ func (r *CategoryRepository) Create(ctx context.Context, in category.CreateCateg
 
 	created, err := scanCategory(row)
 	if err != nil {
-		return category.Category{}, mapInsertError(err)
+		return category.Category{}, mapWriteError(err)
 	}
 
 	return created, nil

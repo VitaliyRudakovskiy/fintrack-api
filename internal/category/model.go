@@ -19,7 +19,7 @@ type Category struct {
 
 type CreateCategory struct {
 	Name  string  `json:"name"`
-	Type  *string `json:"type"`
-	Icon  string  `json:"icon"`
+	Type  string  `json:"type"`
+	Icon  *string `json:"icon"`
 	Color *string `json:"color"`
 }

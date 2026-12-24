@@ -16,20 +16,19 @@ func (r *CategoryRepository) Delete(ctx context.Context, id int64) error {
 
 	res, err := r.db.ExecContext(ctx, query, id)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && slices.Contains(platform.PGRestricted, pgErr.Code) {
+			return category.ErrInUse
+		}
 		return fmt.Errorf("delete category: %w", err)
 	}
 
 	affected, err := res.RowsAffected()
-	if affected == 0 {
-		return category.ErrNotFound
-	}
 	if err != nil {
 		return fmt.Errorf("delete category: %w", err)
 	}
-
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && slices.Contains(platform.PGRestricted, pgErr.Code) {
-		return category.ErrInUse
+	if affected == 0 {
+		return category.ErrNotFound
 	}
 
 	return nil

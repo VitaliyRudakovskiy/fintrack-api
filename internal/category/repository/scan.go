@@ -1,7 +1,6 @@
 package repository
 
 import (
-	"database/sql"
 	"errors"
 	"fintrack-api/internal/category"
 	"fintrack-api/internal/platform"
@@ -35,27 +34,10 @@ func scanCategory(scanner rowScanner) (category.Category, error) {
 	return cat, nil
 }
 
-func mapInsertError(err error) error {
-	if err == nil {
-		return nil
-	}
-
+func mapWriteError(err error) error {
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == platform.PGDuplicate {
 		return category.ErrConflict
 	}
-	return fmt.Errorf("insert category: %w", err)
-}
-
-func mapUpdateError(err error) error {
-	if err == nil {
-		return nil
-	}
-
-	if errors.Is(err, sql.ErrNoRows) {
-		return category.ErrNotFound
-	}
-	if err != nil {
-		return fmt.Errorf("update category: %w", err)
-	}
+	return fmt.Errorf("write category: %w", err)
 }
