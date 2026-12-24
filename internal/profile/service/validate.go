@@ -43,16 +43,16 @@ func validateProfileInput(in p.CreateProfileInput) error {
 func validate(name, login, color string, dates []int) error {
 	trimmed := strings.TrimSpace(name)
 	if trimmed == "" {
-		return fmt.Errorf("%w: name is required", p.ErrValidation)
+		return fmt.Errorf("name is required: %w", p.ErrValidation)
 	}
 
 	log := normalizeLogin(login)
 	if log == "" {
-		return fmt.Errorf("%w: login is required", p.ErrValidation)
+		return fmt.Errorf("login is required: %w", p.ErrValidation)
 	}
 
 	if !hexColorPattern.MatchString(color) {
-		return fmt.Errorf("%w: invalid color format", p.ErrValidation)
+		return fmt.Errorf("invalid color format: %w", p.ErrValidation)
 	}
 
 	if err := validateSalaryDates(dates); err != nil {
@@ -67,11 +67,11 @@ func validateSalaryDates(dates []int) error {
 
 	for _, d := range dates {
 		if d < 1 || d > 31 {
-			return fmt.Errorf("%w: salary date must be between 1 and 31, got %d", p.ErrValidation, d)
+			return fmt.Errorf("salary date must be between 1 and 31, got %d: %w", d, p.ErrValidation)
 		}
 
 		if _, ok := seen[d]; ok {
-			return fmt.Errorf("%w: duplicate salary date %d", p.ErrValidation, d)
+			return fmt.Errorf("duplicate salary date %d: %w", d, p.ErrValidation)
 		}
 
 		seen[d] = struct{}{}
