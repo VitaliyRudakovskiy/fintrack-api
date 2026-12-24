@@ -22,6 +22,14 @@ func (s *MoneyService) CreateTransaction(ctx context.Context, in transaction.Cre
 		_ = tran.Rollback()
 	}()
 
+	cat, err := s.category.GetByIDForShareTx(ctx, tran, in.CategoryID)
+	if err != nil {
+		return transaction.Transaction{}, fmt.Errorf("get category by id: %w", err)
+	}
+	if cat.Type != in.Type {
+		return transaction.Transaction{}, fmt.Errorf("category type does not match transaction type: %w", transaction.ErrValidation)
+	}
+
 	created, err := s.transaction.CreateTx(ctx, tran, in)
 	if err != nil {
 		return transaction.Transaction{}, fmt.Errorf("create transaction: %w", err)
