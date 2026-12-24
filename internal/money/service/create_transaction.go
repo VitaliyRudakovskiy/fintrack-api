@@ -3,15 +3,27 @@ package service
 import (
 	"context"
 	"fintrack-api/internal/category"
+	"fintrack-api/internal/idempotency"
 	"fintrack-api/internal/money"
 	"fintrack-api/internal/transaction"
 	"fmt"
+	"time"
 )
 
-func (s *MoneyService) CreateTransaction(ctx context.Context, in transaction.CreateTransaction) (transaction.Transaction, error) {
+const (
+	operationCreateTransaction = "create_transaction"
+	idempotencyKeyTTL          = 48 * time.Hour
+)
+
+func (s *MoneyService) CreateTransaction(ctx context.Context, key string, in transaction.CreateTransaction) (transaction.Transaction, error) {
 	delta, err := getDelta(in.Type, in.AmountCents)
 	if err != nil {
 		return transaction.Transaction{}, fmt.Errorf("get money difference: %w", err)
+	}
+
+	hash, err := idempotency.Hash(in)
+	if err != nil {
+		return transaction.Transaction{}, err
 	}
 
 	tran, err := s.db.BeginTx(ctx, nil)
@@ -21,6 +33,22 @@ func (s *MoneyService) CreateTransaction(ctx context.Context, in transaction.Cre
 	defer func() {
 		_ = tran.Rollback()
 	}()
+
+	err = s.idempotency.DeleteExpiredTx(ctx, tran, in.AuthorID, in.Note, operationCreateTransaction)
+	if err != nil {
+		return transaction.Transaction{}, err
+	}
+
+	isNew, err := s.idempotency.CreateTx(ctx, tran, idempotency.CreateKey{
+		ProfileID:   in.AuthorID,
+		Operation:   in.Note,
+		Key:         operationCreateTransaction,
+		RequestHash: hash,
+		ExpiresAt:   time.Now().Add(idempotencyKeyTTL),
+	})
+	if err != nil {
+		return transaction.Transaction{}, err
+	}
 
 	cat, err := s.category.GetByIDForShareTx(ctx, tran, in.CategoryID)
 	if err != nil {
