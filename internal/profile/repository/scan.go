@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"fintrack-api/internal/platform"
 	p "fintrack-api/internal/profile"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -71,7 +72,7 @@ func mapInsertError(err error) error {
 	}
 
 	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == duplicate {
+	if errors.As(err, &pgErr) && pgErr.Code == platform.PGDuplicate {
 		return p.ErrConflict
 	}
 	return fmt.Errorf("insert profile: %w", err)

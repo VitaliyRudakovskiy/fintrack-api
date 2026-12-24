@@ -6,7 +6,6 @@ import (
 	"fmt"
 )
 
-const duplicate = "23505"
 const profileCreateLockKey int64 = 987165431245678
 
 func (r *ProfileRepository) Create(ctx context.Context, data p.CreateProfile) (p.Profile, error) {

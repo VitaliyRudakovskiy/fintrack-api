@@ -10,6 +10,8 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
+const PGDuplicate = "23505"
+
 func OpenDB(ctx context.Context, cfg *DBConfig) (*sql.DB, error) {
 	db, err := sql.Open("pgx", cfg.dsn())
 	if err != nil {
