@@ -7,7 +7,7 @@ import (
 )
 
 func (r *ProfileRepository) List(ctx context.Context) ([]p.Profile, error) {
-	query := fmt.Sprintf("SELECT %s FROM profiles", profileColumns)
+	query := fmt.Sprintf("SELECT %s FROM profiles ORDER BY id", profileColumns)
 
 	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {

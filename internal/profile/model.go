@@ -25,6 +25,12 @@ type ProfileDTO struct {
 	UpdatedAt    time.Time `json:"updated_at"`
 }
 
+type ProfileSummaryDTO struct {
+	ID    int64  `json:"id"`
+	Name  string `json:"name"`
+	Color string `json:"color"`
+}
+
 type CreateProfile struct {
 	Name         string
 	Login        string

@@ -31,6 +31,7 @@ func New(deps Deps) http.Handler {
 	mux.Handle("POST /api/v1/admin/profiles/{id}/reset-password", admin(http.HandlerFunc(deps.Profiles.UpdatePassword)))
 
 	authed := middleware.Auth(deps.Authenticator, deps.Logger)
+	mux.Handle("GET /api/v1/profiles", authed(http.HandlerFunc(deps.Profiles.ListSummary)))
 	mux.HandleFunc("POST /api/v1/auth/login", deps.Auth.Login)
 	mux.Handle("POST /api/v1/auth/logout", authed(http.HandlerFunc(deps.Auth.Logout)))
 	mux.Handle("GET /api/v1/auth/me", authed(http.HandlerFunc(deps.Auth.Me)))
