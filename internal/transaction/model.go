@@ -29,3 +29,13 @@ type Filter struct {
 	Limit      int
 	Offset     int
 }
+
+type CreateTransaction struct {
+	AmountCents int64
+	Type        string
+	CategoryID  int64
+	Date        time.Time
+	Note        string
+	AuthorID    int64
+	Source      string
+}

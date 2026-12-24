@@ -7,6 +7,7 @@ import (
 )
 
 type Repository interface {
+	CreateTx(ctx context.Context, tx *sql.Tx, in transaction.CreateTransaction) (transaction.Transaction, error)
 	GetByID(ctx context.Context, id int64) (transaction.Transaction, error)
 	List(ctx context.Context, filter transaction.Filter) ([]transaction.Transaction, error)
 }
