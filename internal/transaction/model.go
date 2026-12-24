@@ -19,3 +19,13 @@ type Transaction struct {
 	CreatedAt   time.Time
 	CancelledAt *time.Time
 }
+
+type Filter struct {
+	From       *time.Time
+	To         *time.Time
+	Type       *string
+	CategoryID *int64
+	AuthorID   *int64
+	Limit      int
+	Offset     int
+}

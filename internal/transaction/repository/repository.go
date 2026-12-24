@@ -8,6 +8,7 @@ import (
 
 type Repository interface {
 	GetByID(ctx context.Context, id int64) (transaction.Transaction, error)
+	List(ctx context.Context, filter transaction.Filter) ([]transaction.Transaction, error)
 }
 
 type TransactionRepository struct {
