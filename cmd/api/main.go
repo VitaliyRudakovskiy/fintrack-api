@@ -6,6 +6,9 @@ import (
 	authhandler "fintrack-api/internal/auth/handler"
 	authrepo "fintrack-api/internal/auth/repository"
 	authsvc "fintrack-api/internal/auth/service"
+	categoryhandler "fintrack-api/internal/category/handler"
+	categoryrepo "fintrack-api/internal/category/repository"
+	categorysvc "fintrack-api/internal/category/service"
 	"fintrack-api/internal/health"
 	"fintrack-api/internal/platform"
 	"fintrack-api/internal/platform/middleware"
@@ -64,10 +67,14 @@ func run(logger *slog.Logger) error {
 	authService := authsvc.NewService(authRepository, logger, profileService)
 	authHandler := authhandler.NewHandler(authService, logger)
 	profileHandler := profilehandler.NewHandler(profileService, logger)
+	categoryRepo := categoryrepo.NewRepository(db)
+	categoryService := categorysvc.NewService(categoryRepo)
+	categoryHandler := categoryhandler.NewHandler(categoryService, logger)
 
 	handler := router.New(router.Deps{
 		AdminKey:      config.Admin.Key,
 		Auth:          authHandler,
+		Categories:    categoryHandler,
 		Authenticator: authService,
 		Logger:        logger,
 		Health:        healthHandler,
