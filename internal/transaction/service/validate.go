@@ -37,7 +37,7 @@ func validateFilter(f transaction.Filter) error {
 	}
 
 	if f.Offset < 0 {
-		return fmt.Errorf("filter: offset must be positive: %w", transaction.ErrValidation)
+		return fmt.Errorf("filter: offset must be non negative: %w", transaction.ErrValidation)
 	}
 
 	if f.Type != nil {
