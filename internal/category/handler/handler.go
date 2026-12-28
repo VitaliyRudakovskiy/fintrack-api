@@ -17,7 +17,6 @@ type Handler interface {
 	List(w http.ResponseWriter, r *http.Request)
 	Update(w http.ResponseWriter, r *http.Request)
 	Delete(w http.ResponseWriter, r *http.Request)
-	parseID(w http.ResponseWriter, r *http.Request) (int64, bool)
 }
 
 type CategoryHandler struct {

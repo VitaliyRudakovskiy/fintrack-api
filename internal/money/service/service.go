@@ -12,7 +12,6 @@ import (
 
 type Service interface {
 	CreateTransaction(ctx context.Context, key string, in transaction.CreateTransaction) (transaction.Transaction, bool, error)
-	getExisting(ctx context.Context, tran *sql.Tx, profileID int64, key, hash string) (transaction.Transaction, bool, error)
 }
 
 type MoneyService struct {
