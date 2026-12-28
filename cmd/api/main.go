@@ -19,6 +19,9 @@ import (
 	profilehandler "fintrack-api/internal/profile/handler"
 	profilerepo "fintrack-api/internal/profile/repository"
 	profilesvc "fintrack-api/internal/profile/service"
+	reporthandler "fintrack-api/internal/report/handler"
+	reportrepo "fintrack-api/internal/report/repository"
+	reportsvc "fintrack-api/internal/report/service"
 	transactionhandler "fintrack-api/internal/transaction/handler"
 	transactionrepo "fintrack-api/internal/transaction/repository"
 	transactionsvc "fintrack-api/internal/transaction/service"
@@ -80,6 +83,10 @@ func run(logger *slog.Logger) error {
 
 	idempotencyRepo := idempotencyrepo.NewRepository()
 
+	reportRepo := reportrepo.NewRepository(db)
+	reportService := reportsvc.NewService(reportRepo)
+	reportHandler := reporthandler.NewHandler(reportService, logger)
+
 	transactionRepo := transactionrepo.NewRepository(db)
 	moneyRepo := moneyrepo.NewRepository()
 	moneyService := moneysvc.NewService(db, moneyRepo, categoryRepo, transactionRepo, idempotencyRepo)
@@ -95,6 +102,7 @@ func run(logger *slog.Logger) error {
 		Categories:    categoryHandler,
 		Authenticator: authService,
 		Transactions:  transactionHandler,
+		Reports:       reportHandler,
 		Logger:        logger,
 		Health:        healthHandler,
 		Profiles:      profileHandler,

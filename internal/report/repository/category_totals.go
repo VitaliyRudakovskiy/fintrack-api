@@ -19,7 +19,7 @@ func (r *ReportRepository) CategoryTotals(ctx context.Context, from, to time.Tim
 
 	rows, err := r.db.QueryContext(ctx, query, from, to)
 	if err != nil {
-		return nil, fmt.Errorf("list categories: %w", err)
+		return nil, fmt.Errorf("list category totals: %w", err)
 	}
 	defer func() {
 		_ = rows.Close()
@@ -36,7 +36,7 @@ func (r *ReportRepository) CategoryTotals(ctx context.Context, from, to time.Tim
 	}
 
 	if err = rows.Err(); err != nil {
-		return nil, fmt.Errorf("iterate categories: %w", err)
+		return nil, fmt.Errorf("iterate category totals: %w", err)
 	}
 
 	return categories, nil
