@@ -14,6 +14,8 @@ import (
 
 type Handler interface {
 	Create(w http.ResponseWriter, r *http.Request)
+	List(w http.ResponseWriter, r *http.Request)
+	GetByID(w http.ResponseWriter, r *http.Request)
 }
 
 type TransactionHandler struct {
@@ -32,9 +34,9 @@ func (h *TransactionHandler) writeServiceError(w http.ResponseWriter, r *http.Re
 	case errors.Is(err, t.ErrValidation), errors.Is(err, t.ErrInvalidId):
 		httpx.WriteError(w, http.StatusBadRequest, err.Error(), "validation_error")
 	case errors.Is(err, t.ErrNotFound), errors.Is(err, c.ErrNotFound):
-		httpx.WriteError(w, http.StatusBadRequest, err.Error(), "not_found")
+		httpx.WriteError(w, http.StatusNotFound, err.Error(), "not_found")
 	case errors.Is(err, i.ErrConflict):
-		httpx.WriteError(w, http.StatusBadRequest, err.Error(), "conflict")
+		httpx.WriteError(w, http.StatusConflict, err.Error(), "idempotency_conflict")
 	default:
 		h.logger.Error("transaction request failed",
 			"request_id", middleware.GetRequestID(r.Context()),

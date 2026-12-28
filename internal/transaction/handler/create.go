@@ -5,7 +5,6 @@ import (
 	"fintrack-api/internal/platform/httpx"
 	"fintrack-api/internal/platform/middleware"
 	"fintrack-api/internal/transaction"
-	"fmt"
 	"net/http"
 	"time"
 )
@@ -13,7 +12,7 @@ import (
 func (h *TransactionHandler) Create(w http.ResponseWriter, r *http.Request) {
 	authorID, authenticated := middleware.GetProfileID(r.Context())
 	if !authenticated {
-		h.writeServiceError(w, r, fmt.Errorf("unauthorized"))
+		httpx.WriteError(w, http.StatusUnauthorized, "unauthorized", "unauthorized")
 		return
 	}
 
@@ -25,7 +24,7 @@ func (h *TransactionHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	date, err := time.Parse(time.DateOnly, req.Date)
 	if err != nil {
-		h.writeServiceError(w, r, transaction.ErrValidation)
+		httpx.WriteError(w, http.StatusBadRequest, "date must be in format YYYY-MM-DD", "validation_error")
 		return
 	}
 

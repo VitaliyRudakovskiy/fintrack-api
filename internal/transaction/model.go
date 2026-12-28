@@ -12,7 +12,7 @@ type Transaction struct {
 	AmountCents int64
 	Type        string
 	CategoryID  int64
-	Date        string
+	Date        time.Time
 	Note        string
 	AuthorID    int64
 	Source      string
@@ -34,18 +34,18 @@ type CreateTransaction struct {
 	AmountCents int64
 	Type        string
 	CategoryID  int64
-	Date        string
+	Date        time.Time
 	Note        string
 	AuthorID    int64
 	Source      string
 }
 
 type CreateTransactionRequest struct {
-	AmountCents int64     `json:"amount_cents"`
-	Type        string    `json:"type"`
-	CategoryID  int64     `json:"category_id"`
-	Date        time.Time `json:"date"`
-	Note        string    `json:"note"`
+	AmountCents int64  `json:"amount_cents"`
+	Type        string `json:"type"`
+	CategoryID  int64  `json:"category_id"`
+	Date        string `json:"date"`
+	Note        string `json:"note"`
 }
 
 type TransactionDTO struct {
@@ -53,7 +53,7 @@ type TransactionDTO struct {
 	AmountCents int64     `json:"amount_cents"`
 	Type        string    `json:"type"`
 	CategoryID  int64     `json:"category_id"`
-	Date        time.Time `json:"date"`
+	Date        string    `json:"date"`
 	Note        string    `json:"note"`
 	AuthorID    int64     `json:"author_id"`
 	Source      string    `json:"source"`
