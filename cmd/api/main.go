@@ -10,12 +10,18 @@ import (
 	categoryrepo "fintrack-api/internal/category/repository"
 	categorysvc "fintrack-api/internal/category/service"
 	"fintrack-api/internal/health"
+	idempotencyrepo "fintrack-api/internal/idempotency/repository"
+	moneyrepo "fintrack-api/internal/money/repository"
+	moneysvc "fintrack-api/internal/money/service"
 	"fintrack-api/internal/platform"
 	"fintrack-api/internal/platform/middleware"
 	"fintrack-api/internal/platform/router"
 	profilehandler "fintrack-api/internal/profile/handler"
 	profilerepo "fintrack-api/internal/profile/repository"
 	profilesvc "fintrack-api/internal/profile/service"
+	transactionhandler "fintrack-api/internal/transaction/handler"
+	transactionrepo "fintrack-api/internal/transaction/repository"
+	transactionsvc "fintrack-api/internal/transaction/service"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -67,15 +73,28 @@ func run(logger *slog.Logger) error {
 	authService := authsvc.NewService(authRepository, logger, profileService)
 	authHandler := authhandler.NewHandler(authService, logger)
 	profileHandler := profilehandler.NewHandler(profileService, logger)
+
 	categoryRepo := categoryrepo.NewRepository(db)
 	categoryService := categorysvc.NewService(categoryRepo)
 	categoryHandler := categoryhandler.NewHandler(categoryService, logger)
+
+	idempotencyRepo := idempotencyrepo.NewRepository()
+
+	transactionRepo := transactionrepo.NewRepository(db)
+	moneyRepo := moneyrepo.NewRepository()
+	moneyService := moneysvc.NewService(db, moneyRepo, categoryRepo, transactionRepo, idempotencyRepo)
+	transactionService, err := transactionsvc.NewService(transactionRepo, moneyService)
+	if err != nil {
+		return fmt.Errorf("create transaction service: %w", err)
+	}
+	transactionHandler := transactionhandler.NewHandler(transactionService, logger)
 
 	handler := router.New(router.Deps{
 		AdminKey:      config.Admin.Key,
 		Auth:          authHandler,
 		Categories:    categoryHandler,
 		Authenticator: authService,
+		Transactions:  transactionHandler,
 		Logger:        logger,
 		Health:        healthHandler,
 		Profiles:      profileHandler,
