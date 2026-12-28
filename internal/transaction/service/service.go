@@ -13,6 +13,7 @@ type Service interface {
 	Create(ctx context.Context, key string, in transaction.CreateTransaction) (transaction.Transaction, bool, error)
 	GetByID(ctx context.Context, id int64) (transaction.Transaction, error)
 	List(ctx context.Context, filter transaction.Filter) ([]transaction.Transaction, error)
+	Delete(ctx context.Context, id, actorID int64) error
 }
 
 type TransactionService struct {

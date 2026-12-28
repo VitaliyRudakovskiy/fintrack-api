@@ -49,6 +49,7 @@ func New(deps Deps) http.Handler {
 	mux.Handle("POST /api/v1/transactions", authed(http.HandlerFunc(deps.Transactions.Create)))
 	mux.Handle("GET /api/v1/transactions", authed(http.HandlerFunc(deps.Transactions.List)))
 	mux.Handle("GET /api/v1/transactions/{id}", authed(http.HandlerFunc(deps.Transactions.GetByID)))
+	mux.Handle("DELETE /api/v1/transactions/{id}", authed(http.HandlerFunc(deps.Transactions.Delete)))
 
 	return mux
 }

@@ -12,6 +12,7 @@ import (
 
 type Service interface {
 	CreateTransaction(ctx context.Context, key string, in transaction.CreateTransaction) (transaction.Transaction, bool, error)
+	CancelTransaction(ctx context.Context, id, actorID int64) error
 }
 
 type MoneyService struct {

@@ -15,6 +15,9 @@ func (s *TransactionService) GetByID(ctx context.Context, id int64) (transaction
 	if err != nil {
 		return transaction.Transaction{}, fmt.Errorf("get by id: %w", err)
 	}
+	if tr.CancelledAt != nil {
+		return transaction.Transaction{}, fmt.Errorf("get by id: %w", transaction.ErrNotFound)
+	}
 
 	return tr, nil
 }
