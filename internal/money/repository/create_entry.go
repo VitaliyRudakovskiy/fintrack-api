@@ -3,8 +3,12 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fintrack-api/internal/money"
+	"fintrack-api/internal/platform"
 	"fmt"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func (r *MoneyRepository) CreateEntryTx(ctx context.Context, tx *sql.Tx, entry money.LedgerEntry) (int64, error) {
@@ -31,8 +35,16 @@ func (r *MoneyRepository) CreateEntryTx(ctx context.Context, tx *sql.Tx, entry m
 		entry.PairEntryID,
 	).Scan(&id)
 	if err != nil {
-		return 0, fmt.Errorf("create ledger entry: %w", err)
+		return 0, mapWriteError(err)
 	}
 
 	return id, nil
+}
+
+func mapWriteError(err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == platform.PGDuplicate {
+		return money.ErrAlreadyReversed
+	}
+	return fmt.Errorf("create ledger entry: %w", err)
 }

@@ -12,6 +12,7 @@ type Repository interface {
 	GetEntryIDByTransactionTx(ctx context.Context, tx *sql.Tx, transactionID int64) (int64, error)
 	ChangeSavingsBalanceTx(ctx context.Context, tx *sql.Tx, delta int64) (int64, error)
 	GetSavings(ctx context.Context) (money.Savings, error)
+	GetDepositEntryTx(ctx context.Context, tx *sql.Tx, id int64) (money.LedgerEntry, error)
 }
 
 type MoneyRepository struct {

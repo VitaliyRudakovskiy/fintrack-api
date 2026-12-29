@@ -60,6 +60,8 @@ func New(deps Deps) http.Handler {
 	mux.Handle("GET /api/v1/savings", authed(http.HandlerFunc(deps.Money.GetSavings)))
 	mux.Handle("POST /api/v1/savings/deposit", authed(http.HandlerFunc(deps.Money.DepositSavings)))
 	mux.Handle("POST /api/v1/savings/spend", authed(http.HandlerFunc(deps.Money.SpendSavings)))
+	mux.Handle("POST /api/v1/savings/spends/{id}/cancel", authed(http.HandlerFunc(deps.Money.CancelSpend)))
+	mux.Handle("POST /api/v1/savings/deposits/{id}/cancel", authed(http.HandlerFunc(deps.Money.CancelDeposit)))
 
 	return mux
 }
