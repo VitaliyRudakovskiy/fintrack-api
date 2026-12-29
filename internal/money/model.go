@@ -1,5 +1,7 @@
 package money
 
+import "time"
+
 const (
 	ContainerPersonal = "personal"
 	ContainerSavings  = "savings"
@@ -25,4 +27,37 @@ type LedgerEntry struct {
 	GoalID               *int64
 	RelatedTransactionID *int64
 	ReversalOfID         *int64
+}
+
+type SavingsDeposit struct {
+	AmountCents int64
+	Note        string
+	ProfileID   int64
+}
+
+type Savings struct {
+	BalanceCents int64
+	UpdatedAt    time.Time
+}
+
+type SavingsDTO struct {
+	BalanceCents int64     `json:"balance_cents"`
+	UpdatedAt    time.Time `json:"updated_at"`
+}
+
+type DepositSavingsRequest struct {
+	AmountCents int64  `json:"amount_cents"`
+	Note        string `json:"note"`
+}
+
+type DepositSavingsDTO struct {
+	ID          int64 `json:"id"`
+	AmountCents int64 `json:"amount_cents"`
+}
+
+type SpendSavingsRequest struct {
+	AmountCents int64  `json:"amount_cents"`
+	CategoryID  int64  `json:"category_id"`
+	Date        string `json:"date"`
+	Note        string `json:"note"`
 }

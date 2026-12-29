@@ -4,6 +4,7 @@ import (
 	authhandler "fintrack-api/internal/auth/handler"
 	categoryhandler "fintrack-api/internal/category/handler"
 	"fintrack-api/internal/health"
+	moneyhandler "fintrack-api/internal/money/handler"
 	"fintrack-api/internal/platform/middleware"
 	profilehandler "fintrack-api/internal/profile/handler"
 	reporthandler "fintrack-api/internal/report/handler"
@@ -18,6 +19,7 @@ type Deps struct {
 	Categories    *categoryhandler.CategoryHandler
 	Authenticator middleware.Authenticator
 	Transactions  *transactionhandler.TransactionHandler
+	Money         *moneyhandler.MoneyHandler
 	Reports       *reporthandler.ReportHandler
 	Health        *health.Handler
 	Logger        *slog.Logger
@@ -54,6 +56,10 @@ func New(deps Deps) http.Handler {
 	mux.Handle("DELETE /api/v1/transactions/{id}", authed(http.HandlerFunc(deps.Transactions.Delete)))
 
 	mux.Handle("GET /api/v1/reports/summary", authed(http.HandlerFunc(deps.Reports.Summary)))
+
+	mux.Handle("GET /api/v1/savings", authed(http.HandlerFunc(deps.Money.GetSavings)))
+	mux.Handle("POST /api/v1/savings/deposit", authed(http.HandlerFunc(deps.Money.DepositSavings)))
+	mux.Handle("POST /api/v1/savings/spend", authed(http.HandlerFunc(deps.Money.SpendSavings)))
 
 	return mux
 }

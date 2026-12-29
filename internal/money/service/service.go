@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	categoryrepo "fintrack-api/internal/category/repository"
 	idempotencyrepo "fintrack-api/internal/idempotency/repository"
+	"fintrack-api/internal/money"
 	moneyrepo "fintrack-api/internal/money/repository"
 	"fintrack-api/internal/transaction"
 	transactionrepo "fintrack-api/internal/transaction/repository"
@@ -13,6 +14,9 @@ import (
 type Service interface {
 	CreateTransaction(ctx context.Context, key string, in transaction.CreateTransaction) (transaction.Transaction, bool, error)
 	CancelTransaction(ctx context.Context, id, actorID int64) error
+	DepositSavings(ctx context.Context, key string, in money.SavingsDeposit) (int64, bool, error)
+	SpendSavings(ctx context.Context, key string, in transaction.CreateTransaction) (transaction.Transaction, bool, error)
+	GetSavings(ctx context.Context) (money.Savings, error)
 }
 
 type MoneyService struct {

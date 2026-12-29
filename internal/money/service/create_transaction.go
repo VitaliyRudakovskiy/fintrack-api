@@ -35,12 +35,7 @@ func (s *MoneyService) CreateTransaction(ctx context.Context, key string, in tra
 		_ = tran.Rollback()
 	}()
 
-	err = s.idempotency.DeleteExpiredTx(ctx, tran, in.AuthorID, operationCreateTransaction, key)
-	if err != nil {
-		return transaction.Transaction{}, false, fmt.Errorf("delete expired idempotency keys: %w", err)
-	}
-
-	isNew, err := s.idempotency.CreateTx(ctx, tran, idempotency.CreateKey{
+	existingID, err := s.reserveKeyTx(ctx, tran, idempotency.CreateKey{
 		ProfileID:   in.AuthorID,
 		Operation:   operationCreateTransaction,
 		Key:         key,
@@ -48,11 +43,10 @@ func (s *MoneyService) CreateTransaction(ctx context.Context, key string, in tra
 		ExpiresAt:   time.Now().Add(idempotencyKeyTTL),
 	})
 	if err != nil {
-		return transaction.Transaction{}, false, fmt.Errorf("create idempotency key: %w", err)
+		return transaction.Transaction{}, false, fmt.Errorf("reserve key: %w", err)
 	}
-
-	if !isNew {
-		return s.getExisting(ctx, tran, in.AuthorID, key, hash)
+	if existingID != nil {
+		return s.getExisting(ctx, tran, *existingID)
 	}
 
 	cat, err := s.category.GetByIDForShareTx(ctx, tran, in.CategoryID)
@@ -73,7 +67,7 @@ func (s *MoneyService) CreateTransaction(ctx context.Context, key string, in tra
 		return transaction.Transaction{}, false, fmt.Errorf("change personal balance: %w", err)
 	}
 
-	err = s.money.CreateEntryTx(ctx, tran, money.LedgerEntry{
+	_, err = s.money.CreateEntryTx(ctx, tran, money.LedgerEntry{
 		Type:                 in.Type,
 		AmountCents:          in.AmountCents,
 		Container:            money.ContainerPersonal,

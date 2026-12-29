@@ -40,7 +40,7 @@ func (s *MoneyService) CancelTransaction(ctx context.Context, id, actorID int64)
 		return fmt.Errorf("get entry id by transaction: %w", err)
 	}
 
-	err = s.money.CreateEntryTx(ctx, tran, money.LedgerEntry{
+	_, err = s.money.CreateEntryTx(ctx, tran, money.LedgerEntry{
 		Type:                 money.EntryReversal,
 		AmountCents:          cancelled.AmountCents,
 		Container:            money.ContainerPersonal,

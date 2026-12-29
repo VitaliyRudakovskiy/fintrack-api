@@ -11,6 +11,7 @@ import (
 	categorysvc "fintrack-api/internal/category/service"
 	"fintrack-api/internal/health"
 	idempotencyrepo "fintrack-api/internal/idempotency/repository"
+	moneyhandler "fintrack-api/internal/money/handler"
 	moneyrepo "fintrack-api/internal/money/repository"
 	moneysvc "fintrack-api/internal/money/service"
 	"fintrack-api/internal/platform"
@@ -88,13 +89,14 @@ func run(logger *slog.Logger) error {
 	reportHandler := reporthandler.NewHandler(reportService, logger)
 
 	transactionRepo := transactionrepo.NewRepository(db)
-	moneyRepo := moneyrepo.NewRepository()
+	moneyRepo := moneyrepo.NewRepository(db)
 	moneyService := moneysvc.NewService(db, moneyRepo, categoryRepo, transactionRepo, idempotencyRepo)
 	transactionService, err := transactionsvc.NewService(transactionRepo, moneyService)
 	if err != nil {
 		return fmt.Errorf("create transaction service: %w", err)
 	}
 	transactionHandler := transactionhandler.NewHandler(transactionService, logger)
+	moneyHandler := moneyhandler.NewHandler(moneyService, transactionService, logger)
 
 	handler := router.New(router.Deps{
 		AdminKey:      config.Admin.Key,
@@ -102,6 +104,7 @@ func run(logger *slog.Logger) error {
 		Categories:    categoryHandler,
 		Authenticator: authService,
 		Transactions:  transactionHandler,
+		Money:         moneyHandler,
 		Reports:       reportHandler,
 		Logger:        logger,
 		Health:        healthHandler,

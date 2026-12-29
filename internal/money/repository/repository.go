@@ -8,14 +8,18 @@ import (
 
 type Repository interface {
 	ChangePersonalBalanceTx(ctx context.Context, tx *sql.Tx, profileID, delta int64) error
-	CreateEntryTx(ctx context.Context, tx *sql.Tx, entry money.LedgerEntry) error
+	CreateEntryTx(ctx context.Context, tx *sql.Tx, entry money.LedgerEntry) (int64, error)
 	GetEntryIDByTransactionTx(ctx context.Context, tx *sql.Tx, transactionID int64) (int64, error)
+	ChangeSavingsBalanceTx(ctx context.Context, tx *sql.Tx, delta int64) (int64, error)
+	GetSavings(ctx context.Context) (money.Savings, error)
 }
 
-type MoneyRepository struct{}
+type MoneyRepository struct {
+	db *sql.DB
+}
 
-func NewRepository() *MoneyRepository {
-	return &MoneyRepository{}
+func NewRepository(db *sql.DB) *MoneyRepository {
+	return &MoneyRepository{db: db}
 }
 
 var _ Repository = (*MoneyRepository)(nil)
