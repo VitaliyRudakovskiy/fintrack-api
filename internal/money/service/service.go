@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	categoryrepo "fintrack-api/internal/category/repository"
+	"fintrack-api/internal/goal"
+	goalrepo "fintrack-api/internal/goal/repository"
 	idempotencyrepo "fintrack-api/internal/idempotency/repository"
 	"fintrack-api/internal/money"
 	moneyrepo "fintrack-api/internal/money/repository"
@@ -19,6 +21,8 @@ type Service interface {
 	GetSavings(ctx context.Context) (money.Savings, error)
 	CancelSpend(ctx context.Context, id, actorID int64) error
 	CancelDeposit(ctx context.Context, id, actorID int64) error
+	DepositGoal(ctx context.Context, key string, in money.GoalDeposit) (int64, bool, error)
+	ArchiveGoal(ctx context.Context, id, actorID int64) (goal.Goal, error)
 }
 
 type MoneyService struct {
@@ -27,15 +31,17 @@ type MoneyService struct {
 	transaction transactionrepo.Repository
 	category    categoryrepo.Repository
 	idempotency idempotencyrepo.Repository
+	goal        goalrepo.Repository
 }
 
-func NewService(db *sql.DB, money moneyrepo.Repository, category categoryrepo.Repository, transaction transactionrepo.Repository, idempotency idempotencyrepo.Repository) *MoneyService {
+func NewService(db *sql.DB, money moneyrepo.Repository, category categoryrepo.Repository, transaction transactionrepo.Repository, idempotency idempotencyrepo.Repository, goal goalrepo.Repository) *MoneyService {
 	return &MoneyService{
 		db:          db,
 		money:       money,
 		transaction: transaction,
 		category:    category,
 		idempotency: idempotency,
+		goal:        goal,
 	}
 }
 

@@ -11,6 +11,9 @@ type Repository interface {
 	List(ctx context.Context) ([]goal.Goal, error)
 	GetByID(ctx context.Context, id int64) (goal.Goal, error)
 	Update(ctx context.Context, id int64, in goal.CreateGoal) (goal.Goal, error)
+	GetByIDForUpdateTx(ctx context.Context, tx *sql.Tx, id int64) (goal.Goal, error)
+	ChangeCurrentTx(ctx context.Context, tx *sql.Tx, id, delta int64) error
+	ArchiveTx(ctx context.Context, tx *sql.Tx, id int64) (goal.Goal, error)
 }
 
 type GoalRepository struct {

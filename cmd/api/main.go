@@ -97,7 +97,7 @@ func run(logger *slog.Logger) error {
 
 	transactionRepo := transactionrepo.NewRepository(db)
 	moneyRepo := moneyrepo.NewRepository(db)
-	moneyService := moneysvc.NewService(db, moneyRepo, categoryRepo, transactionRepo, idempotencyRepo)
+	moneyService := moneysvc.NewService(db, moneyRepo, categoryRepo, transactionRepo, idempotencyRepo, goalRepo)
 	transactionService, err := transactionsvc.NewService(transactionRepo, moneyService)
 	if err != nil {
 		return fmt.Errorf("create transaction service: %w", err)

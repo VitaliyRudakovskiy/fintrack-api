@@ -62,3 +62,10 @@ type SpendSavingsRequest struct {
 	Date        string `json:"date"`
 	Note        string `json:"note"`
 }
+
+type GoalDeposit struct {
+	GoalID      int64
+	AmountCents int64
+	Note        string
+	ProfileID   int64
+}
