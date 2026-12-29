@@ -9,7 +9,9 @@ import (
 
 func (r *MoneyRepository) CreateEntryTx(ctx context.Context, tx *sql.Tx, entry money.LedgerEntry) (int64, error) {
 	const query = `
-		INSERT INTO ledger_entries (type, amount_cents, container, note, author_id, profile_id, goal_id, related_transaction_id, reversal_of_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+		INSERT INTO ledger_entries
+		(type, amount_cents, container, note, author_id, profile_id, goal_id, related_transaction_id, reversal_of_id, pair_entry_id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		RETURNING id
 	`
 
@@ -26,6 +28,7 @@ func (r *MoneyRepository) CreateEntryTx(ctx context.Context, tx *sql.Tx, entry m
 		entry.GoalID,
 		entry.RelatedTransactionID,
 		entry.ReversalOfID,
+		entry.PairEntryID,
 	).Scan(&id)
 	if err != nil {
 		return 0, fmt.Errorf("create ledger entry: %w", err)

@@ -27,6 +27,7 @@ type LedgerEntry struct {
 	GoalID               *int64
 	RelatedTransactionID *int64
 	ReversalOfID         *int64
+	PairEntryID          *int64
 }
 
 type SavingsDeposit struct {

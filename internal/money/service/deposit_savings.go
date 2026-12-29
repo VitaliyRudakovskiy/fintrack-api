@@ -60,7 +60,7 @@ func (s *MoneyService) DepositSavings(ctx context.Context, key string, in money.
 		return 0, false, fmt.Errorf("change savings balance: %w", err)
 	}
 
-	_, err = s.money.CreateEntryTx(ctx, tran, money.LedgerEntry{
+	personalEntryID, err := s.money.CreateEntryTx(ctx, tran, money.LedgerEntry{
 		Type:        money.EntrySavingsDeposit,
 		AmountCents: in.AmountCents,
 		Container:   money.ContainerPersonal,
@@ -78,6 +78,7 @@ func (s *MoneyService) DepositSavings(ctx context.Context, key string, in money.
 		Container:   money.ContainerSavings,
 		Note:        in.Note,
 		AuthorID:    in.ProfileID,
+		PairEntryID: &personalEntryID,
 	})
 	if err != nil {
 		return 0, false, fmt.Errorf("create ledger entry for changing savings balance: %w", err)
