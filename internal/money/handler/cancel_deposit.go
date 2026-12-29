@@ -13,7 +13,7 @@ func (h *MoneyHandler) CancelDeposit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	numID, ok := h.parseID(w, r)
+	numID, ok := httpx.ParseID(w, r)
 	if !ok {
 		return
 	}

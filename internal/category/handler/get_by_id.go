@@ -7,7 +7,7 @@ import (
 )
 
 func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	numID, ok := h.parseID(w, r)
+	numID, ok := httpx.ParseID(w, r)
 	if !ok {
 		return
 	}

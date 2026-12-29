@@ -3,6 +3,7 @@ package router
 import (
 	authhandler "fintrack-api/internal/auth/handler"
 	categoryhandler "fintrack-api/internal/category/handler"
+	goalhandler "fintrack-api/internal/goal/handler"
 	"fintrack-api/internal/health"
 	moneyhandler "fintrack-api/internal/money/handler"
 	"fintrack-api/internal/platform/middleware"
@@ -20,6 +21,7 @@ type Deps struct {
 	Authenticator middleware.Authenticator
 	Transactions  *transactionhandler.TransactionHandler
 	Money         *moneyhandler.MoneyHandler
+	Goals         *goalhandler.GoalHandler
 	Reports       *reporthandler.ReportHandler
 	Health        *health.Handler
 	Logger        *slog.Logger
@@ -62,6 +64,11 @@ func New(deps Deps) http.Handler {
 	mux.Handle("POST /api/v1/savings/spend", authed(http.HandlerFunc(deps.Money.SpendSavings)))
 	mux.Handle("POST /api/v1/savings/spends/{id}/cancel", authed(http.HandlerFunc(deps.Money.CancelSpend)))
 	mux.Handle("POST /api/v1/savings/deposits/{id}/cancel", authed(http.HandlerFunc(deps.Money.CancelDeposit)))
+
+	mux.Handle("POST /api/v1/goals", authed(http.HandlerFunc(deps.Goals.Create)))
+	mux.Handle("GET /api/v1/goals", authed(http.HandlerFunc(deps.Goals.List)))
+	mux.Handle("GET /api/v1/goals/{id}", authed(http.HandlerFunc(deps.Goals.GetByID)))
+	mux.Handle("PUT /api/v1/goals/{id}", authed(http.HandlerFunc(deps.Goals.Update)))
 
 	return mux
 }
