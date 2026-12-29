@@ -17,6 +17,7 @@ type Service interface {
 	DepositSavings(ctx context.Context, key string, in money.SavingsDeposit) (int64, bool, error)
 	SpendSavings(ctx context.Context, key string, in transaction.CreateTransaction) (transaction.Transaction, bool, error)
 	GetSavings(ctx context.Context) (money.Savings, error)
+	CancelSpend(ctx context.Context, id, actorID int64) error
 }
 
 type MoneyService struct {
