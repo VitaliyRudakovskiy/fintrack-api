@@ -23,6 +23,7 @@ type Service interface {
 	CancelDeposit(ctx context.Context, id, actorID int64) error
 	DepositGoal(ctx context.Context, key string, in money.GoalDeposit) (int64, bool, error)
 	ArchiveGoal(ctx context.Context, id, actorID int64) (goal.Goal, error)
+	CancelGoalDeposit(ctx context.Context, id, actorID int64) error
 }
 
 type MoneyService struct {
