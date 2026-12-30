@@ -13,7 +13,7 @@ func ToProfileDTO(profile Profile) ProfileDTO {
 		Color:        profile.Color,
 		BalanceCents: profile.BalanceCents,
 		SalaryDates:  salaryDates,
-		CreatedAt:    profile.CreatedAt,
-		UpdatedAt:    profile.UpdatedAt,
+		CreatedAt:    profile.CreatedAt.UTC(),
+		UpdatedAt:    profile.UpdatedAt.UTC(),
 	}
 }

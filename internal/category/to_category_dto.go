@@ -7,7 +7,7 @@ func ToCategoryDTO(category Category) CategoryDTO {
 		Type:      category.Type,
 		Color:     category.Color,
 		Icon:      category.Icon,
-		CreatedAt: category.CreatedAt,
-		UpdatedAt: category.UpdatedAt,
+		CreatedAt: category.CreatedAt.UTC(),
+		UpdatedAt: category.UpdatedAt.UTC(),
 	}
 }

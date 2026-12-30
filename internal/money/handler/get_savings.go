@@ -15,6 +15,6 @@ func (h *MoneyHandler) GetSavings(w http.ResponseWriter, r *http.Request) {
 
 	httpx.WriteJSON(w, http.StatusOK, money.SavingsDTO{
 		BalanceCents: savings.BalanceCents,
-		UpdatedAt:    savings.UpdatedAt,
+		UpdatedAt:    savings.UpdatedAt.UTC(),
 	})
 }

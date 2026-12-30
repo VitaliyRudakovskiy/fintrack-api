@@ -1,6 +1,14 @@
 package goal
 
+import "time"
+
 func ToGoalDTO(goal Goal) GoalDTO {
+	var archivedAt *time.Time
+	if goal.ArchivedAt != nil {
+		utc := goal.ArchivedAt.UTC()
+		archivedAt = &utc
+	}
+
 	return GoalDTO{
 		ID:                  goal.ID,
 		Name:                goal.Name,
@@ -8,8 +16,8 @@ func ToGoalDTO(goal Goal) GoalDTO {
 		CurrentCents:        goal.CurrentCents,
 		Status:              goal.Status,
 		ArchivedAmountCents: goal.ArchivedAmountCents,
-		ArchivedAt:          goal.ArchivedAt,
-		CreatedAt:           goal.CreatedAt,
-		UpdatedAt:           goal.UpdatedAt,
+		ArchivedAt:          archivedAt,
+		CreatedAt:           goal.CreatedAt.UTC(),
+		UpdatedAt:           goal.UpdatedAt.UTC(),
 	}
 }

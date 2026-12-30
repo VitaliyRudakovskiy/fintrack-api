@@ -12,6 +12,6 @@ func ToTransactionDTO(tr Transaction) TransactionDTO {
 		Note:        tr.Note,
 		AuthorID:    tr.AuthorID,
 		Source:      tr.Source,
-		CreatedAt:   tr.CreatedAt,
+		CreatedAt:   tr.CreatedAt.UTC(),
 	}
 }
