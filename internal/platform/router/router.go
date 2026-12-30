@@ -12,6 +12,7 @@ import (
 	transactionhandler "fintrack-api/internal/transaction/handler"
 	"log/slog"
 	"net/http"
+	"time"
 )
 
 type Deps struct {
@@ -40,9 +41,11 @@ func New(deps Deps) http.Handler {
 	mux.Handle("GET /api/v1/admin/profiles/login/{login}", admin(http.HandlerFunc(deps.Profiles.GetByLogin)))
 	mux.Handle("POST /api/v1/admin/profiles/{id}/reset-password", admin(http.HandlerFunc(deps.Profiles.UpdatePassword)))
 
+	loginLimit := middleware.RateLimit(10, time.Minute)
+	mux.Handle("POST /api/v1/auth/login", loginLimit(http.HandlerFunc(deps.Auth.Login)))
+
 	authed := middleware.Auth(deps.Authenticator, deps.Logger)
 	mux.Handle("GET /api/v1/profiles", authed(http.HandlerFunc(deps.Profiles.ListSummary)))
-	mux.HandleFunc("POST /api/v1/auth/login", deps.Auth.Login)
 	mux.Handle("POST /api/v1/auth/logout", authed(http.HandlerFunc(deps.Auth.Logout)))
 	mux.Handle("GET /api/v1/auth/me", authed(http.HandlerFunc(deps.Auth.Me)))
 
