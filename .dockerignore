@@ -2,3 +2,5 @@
 .git
 .claude
 docs
+node_modules
+.neon

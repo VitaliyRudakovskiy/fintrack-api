@@ -1,3 +1,5 @@
 SPECIFICATION.pdf
 .env
 .claude/
+.neon
+node_modules/
