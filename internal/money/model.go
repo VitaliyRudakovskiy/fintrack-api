@@ -80,3 +80,19 @@ type DepositGoalDTO struct {
 	GoalID      int64 `json:"goal_id"`
 	AmountCents int64 `json:"amount_cents"`
 }
+
+type OpeningBalance struct {
+	AmountCents int64
+	Note        string
+	ProfileID   int64
+}
+
+type OpeningBalanceRequest struct {
+	AmountCents int64  `json:"amount_cents"`
+	Note        string `json:"note"`
+}
+
+type OpeningBalanceDTO struct {
+	ID          int64 `json:"id"`
+	AmountCents int64 `json:"amount_cents"`
+}

@@ -1,0 +1,87 @@
+package service
+
+import (
+	"context"
+	"fintrack-api/internal/idempotency"
+	"fintrack-api/internal/money"
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
+)
+
+const operationOpeningBalance = "opening_balance"
+
+func (s *MoneyService) OpeningBalance(ctx context.Context, key string, in money.OpeningBalance) (int64, bool, error) {
+	in.Note = strings.TrimSpace(in.Note)
+
+	if key == "" {
+		return 0, false, fmt.Errorf("key is required: %w", money.ErrValidation)
+	}
+
+	if in.AmountCents <= 0 {
+		return 0, false, fmt.Errorf("amount_cents must be positive: %w", money.ErrValidation)
+	}
+
+	hash, err := idempotency.Hash(in)
+	if err != nil {
+		return 0, false, fmt.Errorf("hash new opening balance body: %w", err)
+	}
+
+	tran, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, false, fmt.Errorf("start transaction: %w", err)
+	}
+	defer func() {
+		_ = tran.Rollback()
+	}()
+
+	existingID, err := s.reserveKeyTx(ctx, tran, idempotency.CreateKey{
+		ProfileID:   in.ProfileID,
+		Operation:   operationOpeningBalance,
+		Key:         key,
+		RequestHash: hash,
+		ExpiresAt:   time.Now().Add(idempotencyKeyTTL),
+	})
+	if err != nil {
+		return 0, false, fmt.Errorf("reserve key: %w", err)
+	}
+	if existingID != nil {
+		return *existingID, false, nil
+	}
+
+	err = s.money.ChangePersonalBalanceTx(ctx, tran, in.ProfileID, in.AmountCents)
+	if err != nil {
+		return 0, false, fmt.Errorf("change personal balance: %w", err)
+	}
+
+	entryID, err := s.money.CreateEntryTx(ctx, tran, money.LedgerEntry{
+		Type:        money.EntryOpeningBalance,
+		AmountCents: in.AmountCents,
+		Container:   money.ContainerPersonal,
+		Note:        in.Note,
+		AuthorID:    in.ProfileID,
+		ProfileID:   &in.ProfileID,
+	})
+	if err != nil {
+		return 0, false, fmt.Errorf("create ledger entry for opening personal balance: %w", err)
+	}
+
+	err = s.idempotency.SaveResultTx(ctx, tran, idempotency.SaveResult{
+		ProfileID:      in.ProfileID,
+		Operation:      operationOpeningBalance,
+		Key:            key,
+		ResourceType:   "ledger_entry",
+		ResourceID:     entryID,
+		ResponseStatus: http.StatusCreated,
+	})
+	if err != nil {
+		return 0, false, fmt.Errorf("save result: %w", err)
+	}
+
+	if err := tran.Commit(); err != nil {
+		return 0, false, fmt.Errorf("commit tx: %w", err)
+	}
+
+	return entryID, true, nil
+}
