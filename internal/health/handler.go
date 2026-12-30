@@ -1,23 +1,16 @@
 package health
 
-import (
-	"database/sql"
-	"net/http"
-)
+import "net/http"
 
-type Handler struct {
-	db *sql.DB
+type Handler struct{}
+
+func NewHandler() *Handler {
+	return &Handler{}
 }
 
-func NewHandler(db *sql.DB) *Handler {
-	return &Handler{db: db}
-}
-
+// Check отвечает только на вопрос «жив ли сервер».
+// Базу не трогает: частые проверки не давали бы Neon засыпать.
 func (h *Handler) Check(w http.ResponseWriter, r *http.Request) {
-	if err := h.db.PingContext(r.Context()); err != nil {
-		http.Error(w, "db unavailable", http.StatusServiceUnavailable)
-		return
-	}
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("status ok"))
+	_, _ = w.Write([]byte("status ok"))
 }

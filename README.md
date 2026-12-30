@@ -125,6 +125,16 @@ docker run --rm -p 8080:8080 --env-file .env -e DB_HOST=host.docker.internal fin
 
 Проверка: `GET http://localhost:8080/healthz` отвечает `200`.
 
+### Деплой
+
+Сервер — Render (Free, Docker), база — Neon. Push в `main` запускает деплой автоматически, настройки задаются в разделе Environment сервиса.
+
+- `DB_*` — части строки `DATABASE_URL_UNPOOLED` из Neon, `DB_SSLMODE=require`. Адрес с `-pooler` не подходит: миграции используют `pg_advisory_lock`.
+- `HTTP_PORT=10000`, Health Check Path — `/healthz`.
+- `/healthz` проверяет только сам сервер и базу не трогает, иначе частые проверки не давали бы Neon засыпать и расходовали бы его бесплатный лимит. Подключение к базе проверяется на старте.
+- Render Free засыпает после 15 минут без внешних запросов. Чтобы этого не было, внешний cron вызывает `/healthz` каждые 10 минут.
+- `neon.ts` и `package.json` нужны только инструментам Neon, сервер их не использует.
+
 ## Миграции и схема БД
 
 Миграции лежат в `internal/platform/migrations/` и встраиваются в бинарник через `embed.FS`. Применяются автоматически при старте приложения в `cmd/api/main.go` после `OpenDB` и до запуска HTTP-сервера.

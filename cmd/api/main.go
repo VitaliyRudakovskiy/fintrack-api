@@ -72,7 +72,7 @@ func run(logger *slog.Logger) error {
 
 	logger.Info("migrations applied successfully")
 
-	healthHandler := health.NewHandler(db)
+	healthHandler := health.NewHandler()
 
 	authRepository := authrepo.NewRepository(db)
 	profileRepo := profilerepo.NewRepository(db)
