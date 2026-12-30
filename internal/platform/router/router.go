@@ -69,6 +69,10 @@ func New(deps Deps) http.Handler {
 	mux.Handle("GET /api/v1/goals", authed(http.HandlerFunc(deps.Goals.List)))
 	mux.Handle("GET /api/v1/goals/{id}", authed(http.HandlerFunc(deps.Goals.GetByID)))
 	mux.Handle("PUT /api/v1/goals/{id}", authed(http.HandlerFunc(deps.Goals.Update)))
+	mux.Handle("DELETE /api/v1/goals/{id}", authed(http.HandlerFunc(deps.Goals.Delete)))
+	mux.Handle("POST /api/v1/goals/{id}/deposit", authed(http.HandlerFunc(deps.Money.DepositGoal)))
+	mux.Handle("POST /api/v1/goals/{id}/archive", authed(http.HandlerFunc(deps.Money.ArchiveGoal)))
+	mux.Handle("POST /api/v1/goals/deposits/{id}/cancel", authed(http.HandlerFunc(deps.Money.CancelGoalDeposit)))
 
 	return mux
 }

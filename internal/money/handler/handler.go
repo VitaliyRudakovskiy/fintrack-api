@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"fintrack-api/internal/category"
+	"fintrack-api/internal/goal"
 	"fintrack-api/internal/idempotency"
 	"fintrack-api/internal/money"
 	moneysvc "fintrack-api/internal/money/service"
@@ -20,6 +21,9 @@ type Handler interface {
 	SpendSavings(w http.ResponseWriter, r *http.Request)
 	CancelSpend(w http.ResponseWriter, r *http.Request)
 	CancelDeposit(w http.ResponseWriter, r *http.Request)
+	DepositGoal(w http.ResponseWriter, r *http.Request)
+	ArchiveGoal(w http.ResponseWriter, r *http.Request)
+	CancelGoalDeposit(w http.ResponseWriter, r *http.Request)
 }
 
 type MoneyHandler struct {
@@ -36,15 +40,15 @@ var _ Handler = (*MoneyHandler)(nil)
 
 func (h *MoneyHandler) writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
-	case errors.Is(err, money.ErrValidation), errors.Is(err, transaction.ErrValidation):
+	case errors.Is(err, money.ErrValidation), errors.Is(err, transaction.ErrValidation), errors.Is(err, goal.ErrInvalidID):
 		httpx.WriteError(w, http.StatusBadRequest, err.Error(), "validation_error")
-	case errors.Is(err, category.ErrNotFound), errors.Is(err, transaction.ErrNotFound), errors.Is(err, money.ErrDepositNotFound):
+	case errors.Is(err, category.ErrNotFound), errors.Is(err, transaction.ErrNotFound), errors.Is(err, money.ErrDepositNotFound), errors.Is(err, goal.ErrNotFound):
 		httpx.WriteError(w, http.StatusNotFound, err.Error(), "not_found")
 	case errors.Is(err, idempotency.ErrConflict):
 		httpx.WriteError(w, http.StatusConflict, err.Error(), "idempotency_conflict")
 	case errors.Is(err, money.ErrInsufficientFunds):
 		httpx.WriteError(w, http.StatusConflict, err.Error(), "insufficient_funds")
-	case errors.Is(err, transaction.ErrNotCancellable), errors.Is(err, money.ErrAlreadyReversed):
+	case errors.Is(err, transaction.ErrNotCancellable), errors.Is(err, money.ErrAlreadyReversed), errors.Is(err, goal.ErrArchived):
 		httpx.WriteError(w, http.StatusConflict, err.Error(), "conflict")
 	default:
 		h.logger.Error("money request failed",

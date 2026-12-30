@@ -14,6 +14,7 @@ type Repository interface {
 	GetByIDForUpdateTx(ctx context.Context, tx *sql.Tx, id int64) (goal.Goal, error)
 	ChangeCurrentTx(ctx context.Context, tx *sql.Tx, id, delta int64) error
 	ArchiveTx(ctx context.Context, tx *sql.Tx, id int64) (goal.Goal, error)
+	Delete(ctx context.Context, id int64) error
 }
 
 type GoalRepository struct {

@@ -69,3 +69,14 @@ type GoalDeposit struct {
 	Note        string
 	ProfileID   int64
 }
+
+type DepositGoalRequest struct {
+	AmountCents int64  `json:"amount_cents"`
+	Note        string `json:"note"`
+}
+
+type DepositGoalDTO struct {
+	ID          int64 `json:"id"`
+	GoalID      int64 `json:"goal_id"`
+	AmountCents int64 `json:"amount_cents"`
+}

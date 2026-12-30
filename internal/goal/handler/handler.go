@@ -16,6 +16,7 @@ type Handler interface {
 	GetByID(w http.ResponseWriter, r *http.Request)
 	List(w http.ResponseWriter, r *http.Request)
 	Update(w http.ResponseWriter, r *http.Request)
+	Delete(w http.ResponseWriter, r *http.Request)
 }
 
 type GoalHandler struct {
@@ -35,7 +36,7 @@ func (h *GoalHandler) writeServiceError(w http.ResponseWriter, r *http.Request, 
 		httpx.WriteError(w, http.StatusBadRequest, err.Error(), "validation_error")
 	case errors.Is(err, goal.ErrNotFound):
 		httpx.WriteError(w, http.StatusNotFound, err.Error(), "not_found")
-	case errors.Is(err, goal.ErrArchived):
+	case errors.Is(err, goal.ErrArchived), errors.Is(err, goal.ErrInUse):
 		httpx.WriteError(w, http.StatusConflict, err.Error(), "conflict")
 	default:
 		h.logger.Error("goal request failed",
