@@ -120,6 +120,7 @@ func run(logger *slog.Logger) error {
 	})
 
 	handler = middleware.Limits(time.Duration(config.DB.SQLTimeout)*time.Second, handler)
+	handler = middleware.CORS(config.HTTP.AllowedOrigins, handler)
 	handler = middleware.Logging(logger, handler)
 	handler = middleware.Recover(logger, handler)
 	handler = middleware.RequestID(handler)

@@ -19,12 +19,13 @@ type Config struct {
 }
 
 type HTTPConfig struct {
-	Port              int `env:"PORT" envDefault:"8080"`
-	ReadHeaderTimeout int `env:"READ_HEADER_TIMEOUT_SECONDS" envDefault:"5"`
-	ReadTimeout       int `env:"READ_TIMEOUT_SECONDS" envDefault:"10"`
-	WriteTimeout      int `env:"WRITE_TIMEOUT_SECONDS" envDefault:"15"`
-	IdleTimeout       int `env:"IDLE_TIMEOUT_SECONDS" envDefault:"60"`
-	ShutdownTimeout   int `env:"SHUTDOWN_TIMEOUT_SECONDS" envDefault:"10"`
+	Port              int      `env:"PORT" envDefault:"8080"`
+	ReadHeaderTimeout int      `env:"READ_HEADER_TIMEOUT_SECONDS" envDefault:"5"`
+	ReadTimeout       int      `env:"READ_TIMEOUT_SECONDS" envDefault:"10"`
+	WriteTimeout      int      `env:"WRITE_TIMEOUT_SECONDS" envDefault:"15"`
+	IdleTimeout       int      `env:"IDLE_TIMEOUT_SECONDS" envDefault:"60"`
+	ShutdownTimeout   int      `env:"SHUTDOWN_TIMEOUT_SECONDS" envDefault:"10"`
+	AllowedOrigins    []string `env:"ALLOWED_ORIGINS"`
 }
 
 type DBConfig struct {
