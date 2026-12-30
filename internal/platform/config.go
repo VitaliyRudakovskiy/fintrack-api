@@ -26,6 +26,7 @@ type HTTPConfig struct {
 	IdleTimeout       int      `env:"IDLE_TIMEOUT_SECONDS" envDefault:"60"`
 	ShutdownTimeout   int      `env:"SHUTDOWN_TIMEOUT_SECONDS" envDefault:"10"`
 	AllowedOrigins    []string `env:"ALLOWED_ORIGINS"`
+	ClientIPHeader    string   `env:"CLIENT_IP_HEADER"`
 }
 
 type DBConfig struct {

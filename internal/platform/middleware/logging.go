@@ -23,6 +23,9 @@ func Logging(logger *slog.Logger, next http.Handler) http.Handler {
 		next.ServeHTTP(recorder, r)
 
 		logLevel := getLogLevel(recorder.status)
+		if r.URL.Path == "/healthz" && recorder.status < http.StatusBadRequest {
+			logLevel = slog.LevelDebug
+		}
 		reqID := GetRequestID(r.Context())
 
 		logger.Log(r.Context(), logLevel, "http request",

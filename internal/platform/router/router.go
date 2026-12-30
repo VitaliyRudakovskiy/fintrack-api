@@ -16,17 +16,18 @@ import (
 )
 
 type Deps struct {
-	AdminKey      string
-	Auth          *authhandler.AuthHandler
-	Categories    *categoryhandler.CategoryHandler
-	Authenticator middleware.Authenticator
-	Transactions  *transactionhandler.TransactionHandler
-	Money         *moneyhandler.MoneyHandler
-	Goals         *goalhandler.GoalHandler
-	Reports       *reporthandler.ReportHandler
-	Health        *health.Handler
-	Logger        *slog.Logger
-	Profiles      *profilehandler.ProfileHandler
+	AdminKey       string
+	ClientIPHeader string
+	Auth           *authhandler.AuthHandler
+	Categories     *categoryhandler.CategoryHandler
+	Authenticator  middleware.Authenticator
+	Transactions   *transactionhandler.TransactionHandler
+	Money          *moneyhandler.MoneyHandler
+	Goals          *goalhandler.GoalHandler
+	Reports        *reporthandler.ReportHandler
+	Health         *health.Handler
+	Logger         *slog.Logger
+	Profiles       *profilehandler.ProfileHandler
 }
 
 func New(deps Deps) http.Handler {
@@ -41,7 +42,7 @@ func New(deps Deps) http.Handler {
 	mux.Handle("GET /api/v1/admin/profiles/login/{login}", admin(http.HandlerFunc(deps.Profiles.GetByLogin)))
 	mux.Handle("POST /api/v1/admin/profiles/{id}/reset-password", admin(http.HandlerFunc(deps.Profiles.UpdatePassword)))
 
-	loginLimit := middleware.RateLimit(10, time.Minute)
+	loginLimit := middleware.RateLimit(10, time.Minute, deps.ClientIPHeader)
 	mux.Handle("POST /api/v1/auth/login", loginLimit(http.HandlerFunc(deps.Auth.Login)))
 
 	authed := middleware.Auth(deps.Authenticator, deps.Logger)

@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-func RateLimit(limit int, window time.Duration) func(http.Handler) http.Handler {
+func RateLimit(limit int, window time.Duration, ipHeader string) func(http.Handler) http.Handler {
 	var mu sync.Mutex
 	counts := make(map[string]int)
 	windowStart := time.Now()
@@ -30,6 +30,11 @@ func RateLimit(limit int, window time.Duration) func(http.Handler) http.Handler 
 			ip, _, err := net.SplitHostPort(r.RemoteAddr)
 			if err != nil {
 				ip = r.RemoteAddr
+			}
+			if ipHeader != "" {
+				if value := r.Header.Get(ipHeader); value != "" {
+					ip = value
+				}
 			}
 
 			if !allow(ip) {

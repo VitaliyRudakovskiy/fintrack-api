@@ -106,17 +106,18 @@ func run(logger *slog.Logger) error {
 	moneyHandler := moneyhandler.NewHandler(moneyService, transactionService, logger)
 
 	handler := router.New(router.Deps{
-		AdminKey:      config.Admin.Key,
-		Auth:          authHandler,
-		Categories:    categoryHandler,
-		Authenticator: authService,
-		Transactions:  transactionHandler,
-		Money:         moneyHandler,
-		Goals:         goalHandler,
-		Reports:       reportHandler,
-		Logger:        logger,
-		Health:        healthHandler,
-		Profiles:      profileHandler,
+		AdminKey:       config.Admin.Key,
+		ClientIPHeader: config.HTTP.ClientIPHeader,
+		Auth:           authHandler,
+		Categories:     categoryHandler,
+		Authenticator:  authService,
+		Transactions:   transactionHandler,
+		Money:          moneyHandler,
+		Goals:          goalHandler,
+		Reports:        reportHandler,
+		Logger:         logger,
+		Health:         healthHandler,
+		Profiles:       profileHandler,
 	})
 
 	handler = middleware.Limits(time.Duration(config.DB.SQLTimeout)*time.Second, handler)
