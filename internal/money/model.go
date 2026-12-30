@@ -96,3 +96,24 @@ type OpeningBalanceDTO struct {
 	ID          int64 `json:"id"`
 	AmountCents int64 `json:"amount_cents"`
 }
+
+type Deposit struct {
+	ID          int64
+	AmountCents int64
+	Note        string
+	AuthorID    int64
+	CreatedAt   time.Time
+}
+
+type DepositDTO struct {
+	ID          int64     `json:"id"`
+	AmountCents int64     `json:"amount_cents"`
+	Note        string    `json:"note"`
+	AuthorID    int64     `json:"author_id"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+type Page struct {
+	Limit  int
+	Offset int
+}

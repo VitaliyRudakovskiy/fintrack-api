@@ -64,6 +64,7 @@ func New(deps Deps) http.Handler {
 	mux.Handle("GET /api/v1/reports/summary", authed(http.HandlerFunc(deps.Reports.Summary)))
 
 	mux.Handle("GET /api/v1/savings", authed(http.HandlerFunc(deps.Money.GetSavings)))
+	mux.Handle("GET /api/v1/savings/deposits", authed(http.HandlerFunc(deps.Money.ListSavingsDeposits)))
 	mux.Handle("POST /api/v1/savings/deposit", authed(http.HandlerFunc(deps.Money.DepositSavings)))
 	mux.Handle("POST /api/v1/savings/spend", authed(http.HandlerFunc(deps.Money.SpendSavings)))
 	mux.Handle("POST /api/v1/savings/spends/{id}/cancel", authed(http.HandlerFunc(deps.Money.CancelSpend)))
@@ -74,6 +75,7 @@ func New(deps Deps) http.Handler {
 	mux.Handle("GET /api/v1/goals/{id}", authed(http.HandlerFunc(deps.Goals.GetByID)))
 	mux.Handle("PUT /api/v1/goals/{id}", authed(http.HandlerFunc(deps.Goals.Update)))
 	mux.Handle("DELETE /api/v1/goals/{id}", authed(http.HandlerFunc(deps.Goals.Delete)))
+	mux.Handle("GET /api/v1/goals/{id}/deposits", authed(http.HandlerFunc(deps.Money.ListGoalDeposits)))
 	mux.Handle("POST /api/v1/goals/{id}/deposit", authed(http.HandlerFunc(deps.Money.DepositGoal)))
 	mux.Handle("POST /api/v1/goals/{id}/archive", authed(http.HandlerFunc(deps.Money.ArchiveGoal)))
 	mux.Handle("POST /api/v1/goals/deposits/{id}/cancel", authed(http.HandlerFunc(deps.Money.CancelGoalDeposit)))

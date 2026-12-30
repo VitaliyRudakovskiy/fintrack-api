@@ -25,6 +25,8 @@ type Handler interface {
 	ArchiveGoal(w http.ResponseWriter, r *http.Request)
 	CancelGoalDeposit(w http.ResponseWriter, r *http.Request)
 	OpeningBalance(w http.ResponseWriter, r *http.Request)
+	ListSavingsDeposits(w http.ResponseWriter, r *http.Request)
+	ListGoalDeposits(w http.ResponseWriter, r *http.Request)
 }
 
 type MoneyHandler struct {

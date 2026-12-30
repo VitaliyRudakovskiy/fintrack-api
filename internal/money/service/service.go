@@ -25,6 +25,8 @@ type Service interface {
 	ArchiveGoal(ctx context.Context, id, actorID int64) (goal.Goal, error)
 	CancelGoalDeposit(ctx context.Context, id, actorID int64) error
 	OpeningBalance(ctx context.Context, key string, in money.OpeningBalance) (int64, bool, error)
+	ListSavingsDeposits(ctx context.Context, page money.Page) ([]money.Deposit, error)
+	ListGoalDeposits(ctx context.Context, goalID int64, page money.Page) ([]money.Deposit, error)
 }
 
 type MoneyService struct {

@@ -14,6 +14,8 @@ type Repository interface {
 	GetSavings(ctx context.Context) (money.Savings, error)
 	GetDepositEntryTx(ctx context.Context, tx *sql.Tx, id int64) (money.LedgerEntry, error)
 	GetGoalDepositEntryTx(ctx context.Context, tx *sql.Tx, id int64) (money.LedgerEntry, error)
+	ListSavingsDeposits(ctx context.Context, page money.Page) ([]money.Deposit, error)
+	ListGoalDeposits(ctx context.Context, goalID int64, page money.Page) ([]money.Deposit, error)
 }
 
 type MoneyRepository struct {
