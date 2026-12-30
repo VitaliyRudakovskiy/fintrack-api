@@ -71,6 +71,9 @@ func (c *Config) Validate() error {
 	if c.DB.Port <= 0 || c.DB.Port > 65535 {
 		errs = append(errs, fmt.Errorf("DB_PORT must be between 1 and 65535, got %d", c.DB.Port))
 	}
+	if c.DB.SQLTimeout <= 0 {
+		errs = append(errs, fmt.Errorf("DB_SQL_TIMEOUT_SECONDS must be positive, got %d", c.DB.SQLTimeout))
+	}
 	if strings.TrimSpace(c.DB.User) == "" {
 		errs = append(errs, errors.New("DB_USER is required"))
 	}

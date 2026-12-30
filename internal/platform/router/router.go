@@ -76,5 +76,5 @@ func New(deps Deps) http.Handler {
 
 	mux.Handle("POST /api/v1/balances/opening", authed(http.HandlerFunc(deps.Money.OpeningBalance)))
 
-	return mux
+	return jsonErrors(mux)
 }
