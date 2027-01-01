@@ -81,6 +81,11 @@ type DepositGoalDTO struct {
 	AmountCents int64 `json:"amount_cents"`
 }
 
+// ArchiveGoalRequest: без expected_cents цель закрывается с любой суммой.
+type ArchiveGoalRequest struct {
+	ExpectedCents *int64 `json:"expected_cents"`
+}
+
 type OpeningBalance struct {
 	AmountCents int64
 	Note        string

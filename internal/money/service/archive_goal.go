@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-func (s *MoneyService) ArchiveGoal(ctx context.Context, id, actorID int64) (goal.Goal, error) {
+func (s *MoneyService) ArchiveGoal(ctx context.Context, id, actorID int64, expectedCents *int64) (goal.Goal, error) {
 	if id <= 0 {
 		return goal.Goal{}, goal.ErrInvalidID
 	}
@@ -26,6 +26,9 @@ func (s *MoneyService) ArchiveGoal(ctx context.Context, id, actorID int64) (goal
 	}
 	if foundByID.Status != goal.StatusActive {
 		return goal.Goal{}, goal.ErrArchived
+	}
+	if expectedCents != nil && *expectedCents != foundByID.CurrentCents {
+		return goal.Goal{}, goal.ErrChanged
 	}
 
 	archived, err := s.goal.ArchiveTx(ctx, tran, id)

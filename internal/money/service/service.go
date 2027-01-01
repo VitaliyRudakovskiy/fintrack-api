@@ -22,7 +22,7 @@ type Service interface {
 	CancelSpend(ctx context.Context, id, actorID int64) error
 	CancelDeposit(ctx context.Context, id, actorID int64) error
 	DepositGoal(ctx context.Context, key string, in money.GoalDeposit) (int64, bool, error)
-	ArchiveGoal(ctx context.Context, id, actorID int64) (goal.Goal, error)
+	ArchiveGoal(ctx context.Context, id, actorID int64, expectedCents *int64) (goal.Goal, error)
 	CancelGoalDeposit(ctx context.Context, id, actorID int64) error
 	OpeningBalance(ctx context.Context, key string, in money.OpeningBalance) (int64, bool, error)
 	ListSavingsDeposits(ctx context.Context, page money.Page) ([]money.Deposit, error)

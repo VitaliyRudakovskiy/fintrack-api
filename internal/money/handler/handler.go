@@ -53,6 +53,8 @@ func (h *MoneyHandler) writeServiceError(w http.ResponseWriter, r *http.Request,
 		httpx.WriteError(w, http.StatusConflict, err.Error(), "insufficient_funds")
 	case errors.Is(err, transaction.ErrNotCancellable), errors.Is(err, money.ErrAlreadyReversed), errors.Is(err, goal.ErrArchived):
 		httpx.WriteError(w, http.StatusConflict, err.Error(), "conflict")
+	case errors.Is(err, goal.ErrChanged):
+		httpx.WriteError(w, http.StatusConflict, err.Error(), "goal_changed")
 	default:
 		h.logger.Error("money request failed",
 			"request_id", middleware.GetRequestID(r.Context()),
